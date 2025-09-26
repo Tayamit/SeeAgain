@@ -1,9 +1,11 @@
-package xyz.seeagain.seeagainbackend.pojo;
+package xyz.seeagain.seeagainbackend.pojo.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
 
 @Builder
 @Data
@@ -15,5 +17,9 @@ public class Admin {
     private String username;
     private String password;
     private Integer permissionLevel;
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
+    private Integer createUser;
+    private Integer updateUser;
 
 }

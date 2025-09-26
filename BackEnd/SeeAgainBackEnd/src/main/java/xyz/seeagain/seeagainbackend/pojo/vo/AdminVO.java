@@ -1,0 +1,15 @@
+package xyz.seeagain.seeagainbackend.pojo.vo;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class AdminVO {
+    private Integer adminId;    //主键值
+    private String name;        //昵称
+    private String username;    //用户名
+    private String token;       //jwt令牌
+}
