@@ -39,7 +39,7 @@ public class JwtUtil {
                 // 设置过期时间
                 .expiration(exp);
 
-        return builder.compact();
+        return builder.compact();       //调用.compact()以获得字符串类型的jwt令牌
     }
 
     /**

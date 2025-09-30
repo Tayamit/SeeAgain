@@ -4,16 +4,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 import xyz.seeagain.seeagainbackend.Service.AdminService;
+import xyz.seeagain.seeagainbackend.common.constant.JwtClaimsConstant;
 import xyz.seeagain.seeagainbackend.common.constant.MessageConstant;
 import xyz.seeagain.seeagainbackend.common.exception.AccountNotFoundException;
 import xyz.seeagain.seeagainbackend.common.exception.PasswordErrorException;
+import xyz.seeagain.seeagainbackend.common.properties.JwtProperties;
+import xyz.seeagain.seeagainbackend.common.utils.JwtUtil;
 import xyz.seeagain.seeagainbackend.mapper.AdminMapper;
 import xyz.seeagain.seeagainbackend.pojo.dto.AdminDTO;
 import xyz.seeagain.seeagainbackend.pojo.entity.Admin;
+import xyz.seeagain.seeagainbackend.pojo.vo.AdminVO;
+
+import java.util.HashMap;
 
 @Service
 public class AdminServiceImpl implements AdminService {
 
+    @Autowired
+    private JwtProperties  jwtProperties;
     @Autowired
     private AdminMapper adminMapper;
 
@@ -22,7 +30,7 @@ public class AdminServiceImpl implements AdminService {
      * @param adminDTO
      * @return
      */
-    public Admin login(AdminDTO adminDTO) {
+    public AdminVO login(AdminDTO adminDTO) {
         //  1.接续DTO对象
         String username = adminDTO.getUsername();
         String password = adminDTO.getPassword();
@@ -37,7 +45,19 @@ public class AdminServiceImpl implements AdminService {
         if (!password.equals(admin.getPassword())) {        //密码错误
             throw new PasswordErrorException(MessageConstant.PASSWORD_ERROR);
         }
-
-        return admin;
+        // 进行jwt签名--查询结果一致
+        HashMap<String, Object> claims = new HashMap<>();
+        claims.put(JwtClaimsConstant.ADMIN_ID, admin.getAdminId());
+        claims.put(JwtClaimsConstant.NAME, admin.getName());
+        claims.put(JwtClaimsConstant.NAME, admin.getUsername());
+        String jwt = JwtUtil.createJWT(jwtProperties.getAdminSecretKey(), jwtProperties.getAdminTtl(), claims);
+        // 封装vo对象并返回
+        AdminVO adminVO = AdminVO.builder()
+                .adminId(admin.getAdminId())
+                .name(admin.getName())
+                .username(admin.getUsername())
+                .token(jwt)
+                .build();
+        return adminVO;
     }
 }

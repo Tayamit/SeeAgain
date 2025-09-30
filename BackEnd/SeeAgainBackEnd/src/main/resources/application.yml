@@ -16,12 +16,17 @@ spring:
 seeagain:
   jwt:
     # 设置jwt签名加密时使用的秘钥
-    admin-secret-key: Dd18162632236
+    admin-secret-key: asiovvofdivmopmcmivbuiamPOASNpbMIONCNOASv
     # 设置jwt过期时间
     admin-ttl: 720000000
     # 设置前端传递过来的令牌名称
     admin-token-name: token
 
-    user-secret-key: d18162632236
+    user-secret-key: asiovvofdivmopmcmivbuiamPOASNpbMIONCNOASv
     user-token-name: authentication
     user-ttl: 720000000
+# MyBatis配置
+mybatis:
+  configuration:
+    # 开启驼峰命名映射
+    map-underscore-to-camel-case: true

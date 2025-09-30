@@ -1,6 +1,7 @@
 package xyz.seeagain.seeagainbackend.common.result;
 
 import lombok.Data;
+import xyz.seeagain.seeagainbackend.common.constant.MessageConstant;
 
 @Data
 public class Result<T> {
@@ -16,6 +17,7 @@ public class Result<T> {
 
     public static <T> Result<T> success(T object) {
         Result<T> result = new Result<T>();
+        result.msg = MessageConstant.REQUEST_SUCCESS;
         result.code = 1;
         result.data = object;
         return result;

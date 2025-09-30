@@ -1,8 +1,8 @@
 package xyz.seeagain.seeagainbackend.Service;
 
 import xyz.seeagain.seeagainbackend.pojo.dto.AdminDTO;
-import xyz.seeagain.seeagainbackend.pojo.entity.Admin;
+import xyz.seeagain.seeagainbackend.pojo.vo.AdminVO;
 
 public interface AdminService {
-    Admin login(AdminDTO adminDTO);
+    AdminVO login(AdminDTO adminDTO);
 }
