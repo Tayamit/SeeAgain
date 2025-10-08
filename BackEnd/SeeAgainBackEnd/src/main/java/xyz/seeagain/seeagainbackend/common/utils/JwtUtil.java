@@ -58,7 +58,8 @@ public class JwtUtil {
                 .verifyWith(key)
                 .build()
                 // 设置需要解析的jwt
-                .parseSignedClaims(token).getBody();
+                .parseSignedClaims(token)
+                .getBody();
         return claims;
     }
 

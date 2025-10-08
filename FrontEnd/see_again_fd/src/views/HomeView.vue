@@ -36,7 +36,7 @@ export default {
       };
 
       // 使用 POST 请求，发送 JSON 数据
-      axios.post('http://127.0.0.1:8080/login', requestData)
+      axios.post('/api/login', requestData)
         .then(response => {
           console.log('请求成功:', response.data);
           // 你可以在这里处理 token，比如保存到 localStorage

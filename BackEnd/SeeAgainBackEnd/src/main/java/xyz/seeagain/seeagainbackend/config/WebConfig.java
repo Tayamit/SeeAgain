@@ -23,7 +23,7 @@ public class WebConfig implements WebMvcConfigurer {
      */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(jwtTokenAdminInterceptor).addPathPatterns("/**").excludePathPatterns("/login");   // 拦截所有请求
+        registry.addInterceptor(jwtTokenAdminInterceptor).addPathPatterns("/**").excludePathPatterns("/login");     // 添加拦截器
     }
 
     /**

@@ -30,3 +30,9 @@ mybatis:
   configuration:
     # 开启驼峰命名映射
     map-underscore-to-camel-case: true
+  # 加载mapper的xml
+  mapper-locations: classpath:mapper/*.xml
+#开启SQl日志输出
+logging:
+    level:
+        com.seeagain.mapper: debug

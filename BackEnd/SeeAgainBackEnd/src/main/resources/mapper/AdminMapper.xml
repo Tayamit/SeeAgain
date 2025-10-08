@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="xyz.seeagain.seeagainbackend.mapper.AdminMapper">
+    <delete id="deleteByAdminIds">
+        delete from see_again.admin
+        <where>
+            admin_id in
+            <foreach collection="deleteAdminIds" item="adminId" separator="," open="(" close=")">
+                #{adminId}
+            </foreach>
+        </where>
+    </delete>
+    
+    <select id="pageQuery" resultType="xyz.seeagain.seeagainbackend.pojo.entity.Admin">
+        select admin_id, name, username, permission_level, create_time, update_time, create_user, update_user from see_again.admin
+        <where>
+            <if test="name != null">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="username != null">
+                and username like concat('%', #{username}, '%')
+            </if>
+            <if test="permissionLevel != null">
+                and permission_level = #{permissionLevel}
+            </if>
+        </where>
+    </select>
+</mapper>
