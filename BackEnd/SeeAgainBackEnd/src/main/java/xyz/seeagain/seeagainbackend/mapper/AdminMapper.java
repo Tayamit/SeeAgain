@@ -1,5 +1,6 @@
 package xyz.seeagain.seeagainbackend.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.github.pagehelper.Page;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
@@ -8,59 +9,20 @@ import org.apache.ibatis.annotations.Update;
 import xyz.seeagain.seeagainbackend.pojo.dto.AdminPageQueryDTO;
 import xyz.seeagain.seeagainbackend.pojo.entity.Admin;
 
-import java.util.List;
-
+/**
+ * 管理员 Mapper 接口
+ * 继承 MyBatis-Plus 提供的 BaseMapper，获得通用 CRUD 方法：
+ *  - insert
+ *  - deleteById / deleteBatchIds
+ *  - updateById
+ *  - selectById / selectList / selectPage
+ */
+// 改用Mybatis-plus 简化SQL的书写
 @Mapper
-public interface AdminMapper {
+public interface AdminMapper extends BaseMapper<Admin> {
 
-    /**
-     * 根据用户名获取管理员信息
-     * @param username
-     * @return
-     */
-    @Select("select * from see_again.admin where username = #{username}")
-    Admin getAdminByUsername(String username);
+    // 一般 CRUD 不需要再写方法，有特殊复杂 SQL 再补充
+    // eg 带索引的联表多表查询
 
-    /**
-     * 根据管理员ID获取权限等级
-     * @param currentAdminId
-     * @return
-     */
-    @Select("select permission_level from see_again.admin where admin_id = #{currentAdminId}")
-    Integer getPermissionLevelById(Integer currentAdminId);
 
-    /**
-     * 批量删除管理员
-     * @param deleteAdminIds
-     */
-    void deleteByAdminIds(List<Integer> deleteAdminIds);
-
-    /**
-     * 添加管理员
-     * @param admin
-     */
-    @Insert("insert into see_again.admin(admin_id, username, password, permission_level) values(#{name}, #{username}, #{password}, #{permissionLevel})")
-    void addAdmin(Admin admin);
-
-    /**
-     * 修改管理员信息
-     * @param admin
-     */
-    @Update("update see_again.admin set name = #{name}, username = #{username}, password = #{password}, permission_level = #{permissionLevel} where admin_id = #{adminId}")
-    void editAdmin(Admin admin);
-
-    /**
-     * 根据管理员ID获取管理员信息
-     * @param adminId
-     * @return
-     */
-    @Select("select * from see_again.admin where admin_id = #{adminId}")
-    Admin getAdminById(Integer adminId);
-
-    /**
-     * 管理员分页查询
-     * @param adminPageQueryDTO
-     * @return
-     */
-    Page<Admin> pageQuery(AdminPageQueryDTO adminPageQueryDTO);
 }

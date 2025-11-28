@@ -1,13 +1,15 @@
 package xyz.seeagain.seeagainbackend.Service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import xyz.seeagain.seeagainbackend.common.result.PageResult;
 import xyz.seeagain.seeagainbackend.pojo.dto.AdminDTO;
 import xyz.seeagain.seeagainbackend.pojo.dto.AdminPageQueryDTO;
+import xyz.seeagain.seeagainbackend.pojo.entity.Admin;
 import xyz.seeagain.seeagainbackend.pojo.vo.AdminVO;
 
 import java.util.List;
 
-public interface AdminService {
+public interface AdminService extends IService<Admin> {
 
     /**
      * 管理员登录
