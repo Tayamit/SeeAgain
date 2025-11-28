@@ -1,4 +1,4 @@
-package xyz.seeagain.seeagainbackend.controller.admin;
+package xyz.seeagain.seeagainbackend.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

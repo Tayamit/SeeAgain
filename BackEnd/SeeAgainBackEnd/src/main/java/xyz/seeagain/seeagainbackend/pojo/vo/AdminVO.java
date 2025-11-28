@@ -10,8 +10,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AdminVO {
+
     private Integer adminId;    //主键值
     private String name;        //昵称
     private String username;    //用户名
-    private String token;       //jwt令牌
+    private String token;
+    //jwt令牌
 }

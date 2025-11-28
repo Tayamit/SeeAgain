@@ -1,12 +1,7 @@
 package xyz.seeagain.seeagainbackend.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.github.pagehelper.Page;
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
-import xyz.seeagain.seeagainbackend.pojo.dto.AdminPageQueryDTO;
 import xyz.seeagain.seeagainbackend.pojo.entity.Admin;
 
 /**
