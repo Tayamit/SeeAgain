@@ -1,7 +1,11 @@
 import { createApp } from 'vue'
-import ElementPlus from 'element-plus'
 import App from './App.vue'
-import store from './store'
 import router from './router'
 
-createApp(App).use(router).use(router).use(store).use(ElementPlus).mount('#app')
+import './assets/main.css'
+
+const app = createApp(App)
+
+app.use(router)
+
+app.mount('#app')

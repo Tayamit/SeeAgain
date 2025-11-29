@@ -1,218 +1,98 @@
-<!-- <template>
-  <div class="home">
-    <h2>登录</h2>
-    <el-input
-      v-model="username"
-      style="width: 240px; margin-bottom: 10px"
-      placeholder="请输入用户名"
-    />
-    <el-input
-      v-model="password"
-      type="password"
-      style="width: 240px; margin-bottom: 10px"
-      placeholder="请输入密码"
-    />
-    <br />
-    <button @click="sendRequest">发送请求</button>
-  </div>
-</template>
-
-<script>
-import axios from 'axios';
-
-export default {
-  name: 'HomeView',
-  data() {
-    return {
-      username: '',
-      password: ''
-    };
-  },
-  methods: {
-    sendRequest() {
-      const requestData = {
-        username: this.username,
-        password: this.password
-      };
-
-      // 使用 POST 请求，发送 JSON 数据
-      axios.post('/api/login', requestData)
-        .then(response => {
-          console.log('请求成功:', response.data);
-          // 你可以在这里处理 token，比如保存到 localStorage
-          const { code, msg, data } = response.data;
-          if (code === 1) {
-            alert('登录成功！');
-            alert('msg: ' + msg);
-            console.log('Token:', data.token);
-          }
-        })
-        .catch(error => {
-          console.error('请求失败:', error);
-          alert('登录失败，请检查用户名或密码');
-        });
-    }
-  }
-};
+<script setup>
 </script>
-
-<style scoped>
-.home {
-  padding: 20px;
-}
-</style> -->
 
 <template>
-  <div class="login-container">
-    <el-card class="login-card">
-      <template #header>
-        <div class="login-header">
-          <h2>系统登录</h2>
-        </div>
-      </template>
+  <div class="home">
+    <section class="hero">
+      <h1 class="hero-title">看见 · SeeAgain</h1>
+      <p class="hero-subtitle">
+        为视力障碍人群打造的温暖社区。<br>
+        发现友好的地点，分享你的故事，互相帮助。
+      </p>
+      <div class="hero-actions">
+        <router-link to="/community" class="btn primary">加入社区</router-link>
+        <router-link to="/locations" class="btn secondary">探索地点</router-link>
+      </div>
+    </section>
 
-      <el-form
-        ref="loginFormRef"
-        :model="loginForm"
-        :rules="loginRules"
-        @submit.prevent="handleLogin"
-        label-position="top"
-      >
-        <el-form-item label="用户名" prop="username">
-          <el-input
-            v-model="loginForm.username"
-            placeholder="请输入用户名"
-            clearable
-            @keyup.enter="handleLogin"
-          />
-        </el-form-item>
-
-        <el-form-item label="密码" prop="password">
-          <el-input
-            v-model="loginForm.password"
-            type="password"
-            placeholder="请输入密码"
-            show-password
-            clearable
-            @keyup.enter="handleLogin"
-          />
-        </el-form-item>
-
-        <el-button
-          type="primary"
-          class="login-button"
-          :loading="loading"
-          @click="handleLogin"
-          round
-          size="large"
-        >
-          {{ loading ? '登录中...' : '登录' }}
-        </el-button>
-      </el-form>
-    </el-card>
+    <section class="features container">
+      <div class="card">
+        <h2 class="card-title">社区互助</h2>
+        <p>在这里，您可以分享生活中的点滴，寻求帮助，或者帮助他人。无论是生活技巧还是情感交流，这里都是您的家。</p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">无障碍地图</h2>
+        <p>发现身边对视力障碍友好的设施、店铺和公共场所。查看详细的语音描述和评价，出行更安心。</p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">无障碍设计</h2>
+        <p>全站采用高对比度配色和读屏优化，确保每一位用户都能轻松使用。</p>
+      </div>
+    </section>
+    
+    <div class="pattern-separator" aria-hidden="true"></div>
   </div>
 </template>
 
-<script setup>
-import { reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import axios from 'axios';
-
-// 表单数据
-const loginForm = reactive({
-  username: '',
-  password: ''
-});
-
-// 表单验证规则
-const loginRules = {
-  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-  password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码至少6位', trigger: 'blur' }
-  ]
-};
-
-// 加载状态
-const loading = ref(false);
-const loginFormRef = ref(null);
-const router = useRouter();
-
-// 登录方法
-const handleLogin = async () => {
-  if (!loginFormRef.value) return;
-
-  const valid = await loginFormRef.value.validate().catch(() => false);
-  if (!valid) return;
-
-  loading.value = true;
-
-  try {
-    const response = await axios.post('http://127.0.0.1:8080/login', {
-      username: loginForm.username,
-      password: loginForm.password
-    });
-
-    // ✅ 仅解构需要的字段：code 和 msg
-    const { code, msg } = response.data;
-
-    alert(msg);
-
-    if (code === 1) {
-      // 如果你后续需要 token，可以取消注释下面两行
-      // const { token } = response.data.data;
-      // localStorage.setItem('token', token);
-      
-      router.push('/about');
-    }
-  } catch (error) {
-    console.error('登录请求失败:', error);
-    alert('网络错误或服务器异常，请稍后重试');
-  } finally {
-    loading.value = false;
-  }
-};
-</script>
-
 <style scoped>
-.login-container {
+.hero {
+  text-align: center;
+  padding: 60px 20px;
+  background-color: #111;
+  border-bottom: 4px solid var(--color-primary);
+}
+
+.hero-title {
+  font-size: var(--font-size-xxl);
+  color: var(--color-primary);
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+}
+
+.hero-subtitle {
+  font-size: var(--font-size-lg);
+  margin-bottom: 40px;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-actions {
   display: flex;
   justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  background-color: #f5f7fa;
+  gap: 20px;
+  flex-wrap: wrap;
 }
 
-.login-card {
-  width: 400px;
-  max-width: 90%;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+.btn.primary {
+  background-color: var(--color-primary);
+  color: #000;
 }
 
-.login-header {
-  text-align: center;
-  margin-bottom: 16px;
+.btn.secondary {
+  background-color: transparent;
+  color: var(--color-primary);
+  border: 4px solid var(--color-primary);
 }
 
-.login-header h2 {
-  margin: 0;
-  font-weight: 500;
-  color: #333;
+.btn {
+  text-decoration: none;
+  display: inline-block;
 }
 
-.login-button {
-  width: 100%;
-  margin-top: 24px;
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+  margin-top: 40px;
 }
 
-/* 修复 show-password 图标大小 */
-:deep(.el-input__suffix-inner .el-input__password) {
-  font-size: 16px !important;
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.pattern-separator {
+  height: 50px;
+  background-image: radial-gradient(circle, var(--color-primary) 20%, transparent 20%);
+  background-size: 20px 20px;
+  margin-top: 50px;
+  opacity: 0.5;
 }
 </style>

@@ -1,0 +1,33 @@
+import request from './request'
+
+export function login(data) {
+  return request({
+    url: '/user/user/login',
+    method: 'post',
+    data
+  })
+}
+
+export function register(data) {
+  return request({
+    url: '/user/user/register',
+    method: 'post',
+    data
+  })
+}
+
+export function getUserInfo(userId) {
+  return request({
+    url: '/user/user/info',
+    method: 'get',
+    params: { userId }
+  })
+}
+
+export function updateUserInfo(data) {
+  return request({
+    url: '/user/user/update',
+    method: 'put',
+    data
+  })
+}

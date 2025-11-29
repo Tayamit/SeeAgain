@@ -1,5 +1,7 @@
 package xyz.seeagain.seeagainbackend.pojo.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,6 +18,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Admin {
+    @TableId(value = "admin_id", type = IdType.AUTO)
     private Integer adminId;
     /** 管理员姓名 */
     private String name;
