@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="xyz.seeagain.seeagainbackend.mapper.PlaceMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="PlaceVOMap" type="xyz.seeagain.seeagainbackend.pojo.vo.PlaceVO">
+        <id column="place_id" property="placeId"/>
+        <result column="name" property="name"/>
+        <result column="address" property="address"/>
+        <result column="city" property="city"/>
+        <result column="latitude" property="latitude"/>
+        <result column="longitude" property="longitude"/>
+        <result column="phone" property="phone"/>
+        <result column="image" property="image"/>
+        <result column="description" property="description"/>
+        <result column="tags" property="tags"/>
+        <result column="score" property="score"/>
+        <result column="review_count" property="reviewCount"/>
+        <result column="has_ramp" property="hasRamp"/>
+        <result column="has_braille" property="hasBraille"/>
+        <result column="has_elevator" property="hasElevator"/>
+        <result column="has_voice_navigation" property="hasVoiceNavigation"/>
+        <result column="has_accessible_restroom" property="hasAccessibleRestroom"/>
+        <result column="has_sign_language" property="hasSignLanguage"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="creator_name" property="creatorName"/>
+    </resultMap>
+
+    <!-- 分页查询地点列表 -->
+    <select id="selectPlacePage" resultMap="PlaceVOMap">
+        SELECT 
+            p.place_id,
+            p.name,
+            p.address,
+            p.city,
+            p.latitude,
+            p.longitude,
+            p.phone,
+            p.image,
+            p.description,
+            p.tags,
+            p.score,
+            p.review_count,
+            p.has_ramp,
+            p.has_braille,
+            p.has_elevator,
+            p.has_voice_navigation,
+            p.has_accessible_restroom,
+            p.has_sign_language,
+            p.created_by,
+            u.name as creator_name
+        FROM place p
+        LEFT JOIN user u ON p.created_by = u.user_id
+        WHERE p.status = 1
+        <if test="city != null and city != ''">
+            AND p.city = #{city}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND ( p.name LIKE CONCAT('%', #{keyword}, '%') OR p.address LIKE CONCAT('%', #{keyword}, '%') )
+        </if>
+        <if test="hasRamp != null">
+            AND p.has_ramp = #{hasRamp}
+        </if>
+        <if test="hasBraille != null">
+            AND p.has_braille = #{hasBraille}
+        </if>
+        ORDER BY p.score DESC, p.create_time DESC
+    </select>
+
+    <!-- 根据ID查询地点详情 -->
+    <select id="selectPlaceById" resultMap="PlaceVOMap">
+        SELECT 
+            p.place_id,
+            p.name,
+            p.address,
+            p.city,
+            p.latitude,
+            p.longitude,
+            p.phone,
+            p.image,
+            p.description,
+            p.tags,
+            p.score,
+            p.review_count,
+            p.has_ramp,
+            p.has_braille,
+            p.has_elevator,
+            p.has_voice_navigation,
+            p.has_accessible_restroom,
+            p.has_sign_language,
+            p.created_by,
+            u.name as creator_name
+        FROM place p
+        LEFT JOIN user u ON p.created_by = u.user_id
+        WHERE p.place_id = #{placeId} AND p.status = 1
+    </select>
+
+    <!-- 更新地点评分 -->
+    <update id="updateScore">
+        UPDATE place SET 
+            score = #{score},
+            review_count = #{reviewCount},
+            update_time = NOW()
+        WHERE place_id = #{placeId}
+    </update>
+
+    <!-- 获取推荐地点 -->
+    <select id="selectRecommendedPlaces" resultMap="PlaceVOMap">
+        SELECT 
+            p.place_id,
+            p.name,
+            p.address,
+            p.city,
+            p.latitude,
+            p.longitude,
+            p.phone,
+            p.image,
+            p.description,
+            p.tags,
+            p.score,
+            p.review_count,
+            p.has_ramp,
+            p.has_braille,
+            p.has_elevator,
+            p.has_voice_navigation,
+            p.has_accessible_restroom,
+            p.has_sign_language,
+            p.created_by,
+            u.name as creator_name
+        FROM place p
+        LEFT JOIN user u ON p.created_by = u.user_id
+        WHERE p.status = 1
+        ORDER BY p.score DESC, p.review_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 根据位置附近查询地点 -->
+    <select id="selectNearbyPlaces" resultMap="PlaceVOMap">
+        SELECT 
+            p.place_id,
+            p.name,
+            p.address,
+            p.city,
+            p.latitude,
+            p.longitude,
+            p.phone,
+            p.image,
+            p.description,
+            p.tags,
+            p.score,
+            p.review_count,
+            p.has_ramp,
+            p.has_braille,
+            p.has_elevator,
+            p.has_voice_navigation,
+            p.has_accessible_restroom,
+            p.has_sign_language,
+            p.created_by,
+            u.name as creator_name,
+            (
+                6371 * ACOS(
+                    COS(RADIANS(#{latitude})) * COS(RADIANS(p.latitude)) * 
+                    COS(RADIANS(p.longitude) - RADIANS(#{longitude})) + 
+                    SIN(RADIANS(#{latitude})) * SIN(RADIANS(p.latitude))
+                )
+            ) AS distance
+        FROM place p
+        LEFT JOIN user u ON p.created_by = u.user_id
+        WHERE p.status = 1
+        HAVING distance &lt; #{radius}
+        ORDER BY distance ASC
+        LIMIT 50
+    </select>
+
+</mapper>

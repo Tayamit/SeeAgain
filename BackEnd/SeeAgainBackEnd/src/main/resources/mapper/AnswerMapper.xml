@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="xyz.seeagain.seeagainbackend.mapper.AnswerMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="AnswerVOMap" type="xyz.seeagain.seeagainbackend.pojo.vo.AnswerVO">
+        <id column="answer_id" property="answerId"/>
+        <result column="question_id" property="questionId"/>
+        <result column="author_id" property="authorId"/>
+        <result column="author_name" property="authorName"/>
+        <result column="author_avatar" property="authorAvatar"/>
+        <result column="content" property="content"/>
+        <result column="likes" property="likes"/>
+        <result column="is_accepted" property="isAccepted"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 根据问题ID查询回答列表 -->
+    <select id="selectAnswersByQuestionId" resultMap="AnswerVOMap">
+        SELECT 
+            a.answer_id,
+            a.question_id,
+            a.author_id,
+            u.name as author_name,
+            u.avatar as author_avatar,
+            a.content,
+            a.likes,
+            a.is_accepted,
+            a.create_time
+        FROM answer a
+        LEFT JOIN user u ON a.author_id = u.user_id
+        WHERE a.question_id = #{questionId} AND a.status = 1
+        ORDER BY a.is_accepted DESC, a.create_time ASC
+    </select>
+
+    <!-- 根据ID查询回答详情 -->
+    <select id="selectAnswerById" resultMap="AnswerVOMap">
+        SELECT 
+            a.answer_id,
+            a.question_id,
+            a.author_id,
+            u.name as author_name,
+            u.avatar as author_avatar,
+            a.content,
+            a.likes,
+            a.is_accepted,
+            a.create_time
+        FROM answer a
+        LEFT JOIN user u ON a.author_id = u.user_id
+        WHERE a.answer_id = #{answerId} AND a.status = 1
+    </select>
+
+    <!-- 更新回答点赞数 -->
+    <update id="updateLikes">
+        UPDATE answer SET likes = likes + #{increment} WHERE answer_id = #{answerId}
+    </update>
+
+    <!-- 设置采纳状态 -->
+    <update id="setAccepted">
+        UPDATE answer SET is_accepted = #{accepted} WHERE answer_id = #{answerId}
+    </update>
+
+    <!-- 取消问题的采纳答案 -->
+    <update id="cancelQuestionAcceptedAnswer">
+        UPDATE answer SET 
+            is_accepted = 0,
+            update_time = NOW()
+        WHERE question_id = #{questionId} AND is_accepted = 1
+    </update>
+
+</mapper>

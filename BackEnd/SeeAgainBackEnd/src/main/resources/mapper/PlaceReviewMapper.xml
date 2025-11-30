@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="xyz.seeagain.seeagainbackend.mapper.PlaceReviewMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="PlaceReviewVOMap" type="xyz.seeagain.seeagainbackend.pojo.vo.PlaceReviewVO">
+        <id column="review_id" property="reviewId"/>
+        <result column="place_id" property="placeId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="score" property="score"/>
+        <result column="content" property="content"/>
+        <result column="images" property="images"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 分页查询地点评价列表 -->
+    <select id="selectReviewPage" resultMap="PlaceReviewVOMap">
+        SELECT 
+            pr.review_id,
+            pr.place_id,
+            pr.user_id,
+            u.name as user_name,
+            u.avatar as user_avatar,
+            pr.score,
+            pr.content,
+            pr.images,
+            pr.create_time
+        FROM place_review pr
+        LEFT JOIN user u ON pr.user_id = u.user_id
+        WHERE pr.place_id = #{placeId} AND pr.status = 1
+        ORDER BY pr.create_time DESC
+    </select>
+
+    <!-- 根据ID查询评价详情 -->
+    <select id="selectReviewById" resultMap="PlaceReviewVOMap">
+        SELECT 
+            pr.review_id,
+            pr.place_id,
+            pr.user_id,
+            u.name as user_name,
+            u.avatar as user_avatar,
+            pr.score,
+            pr.content,
+            pr.images,
+            pr.create_time
+        FROM place_review pr
+        LEFT JOIN user u ON pr.user_id = u.user_id
+        WHERE pr.review_id = #{reviewId} AND pr.status = 1
+    </select>
+
+    <!-- 检查用户是否已评价该地点 -->
+    <select id="selectByUserAndPlace" resultType="xyz.seeagain.seeagainbackend.pojo.entity.PlaceReview">
+        SELECT 
+            review_id,
+            place_id,
+            user_id,
+            score,
+            content,
+            images,
+            status,
+            create_time,
+            update_time
+        FROM place_review
+        WHERE user_id = #{userId} AND place_id = #{placeId} AND status = 1
+        LIMIT 1
+    </select>
+
+</mapper>

@@ -33,14 +33,14 @@
       <div class="main-list">
         <!-- 顶部筛选 -->
         <div class="list-header">
-          <span :class="{ active: sortType === 'new' }" @click="sortType = 'new'">最新发布</span>
+          <span :class="{ active: sortType === 'new' }" @click="handleSortChange('new')">最新发布</span>
           <span class="divider">|</span>
-          <span :class="{ active: sortType === 'hot' }" @click="sortType = 'hot'">热门回复</span>
+          <span :class="{ active: sortType === 'hot' }" @click="handleSortChange('hot')">热门回复</span>
           <span class="divider">|</span>
-          <span :class="{ active: sortType === 'unanswered' }" @click="sortType = 'unanswered'">等待回答</span>
+          <span :class="{ active: sortType === 'unanswered' }" @click="handleSortChange('unanswered')">等待回答</span>
         </div>
 
-        <el-card shadow="hover" v-for="post in filteredPosts" :key="post.id" class="post-card" @click="$router.push('/qa/detail')">
+        <el-card shadow="hover" v-for="post in filteredPosts" :key="post.id" class="post-card" @click="$router.push(`/qa/detail?id=${post.id}`)">
           <div class="post-body">
             <!-- 如果是问答类型，显示回答数统计块 -->
             <div v-if="post.type === 'qa'" class="qa-stats">
@@ -80,78 +80,84 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { EditPen, QuestionFilled, View, Star, Monitor, ChatLineSquare, Coffee, Trophy } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import { getQuestionList, getCategoryList } from '@/api/qa'
 
 const activeCategory = ref(0) // 0 代表全部
 const sortType = ref('new')
+const loading = ref(false)
 
 // 板块定义
 const categories = ref([
-  { id: 0, name: '综合推荐', icon: 'Monitor' },
-  { id: 1, name: '盲文技术问答', icon: 'QuestionFilled' }, // 原问答整合于此
-  { id: 2, name: '生活闲聊', icon: 'Coffee' },
-  { id: 3, name: '资源分享', icon: 'ChatLineSquare' },
-  { id: 4, name: '活动赛事', icon: 'Trophy' }
+  { id: 0, name: '综合推荐', icon: 'Monitor' }
 ])
 
-// 混合数据源（包含问答和普通帖子）
-const allPosts = ref([
-  {
-    id: 1,
-    type: 'qa', // 类型：问答
-    title: '为什么build 和 analyzer 插件打包后的包大小不一样？',
-    desc: '在使用Vite进行打包时发现了这个问题，有没有大佬遇到过...',
-    tags: ['Vue3', 'Vite'],
-    author: 'liuxiu',
-    time: '35分钟前',
-    views: 120,
-    likes: 5,
-    answerCount: 3,
-    isSolved: false,
-    categoryId: 1
-  },
-  {
-    id: 2,
-    type: 'discuss', // 类型：讨论
-    title: '本周日北京奥森公园盲跑活动招募志愿者',
-    desc: '需要陪跑员5名，集合地点在南门，主要负责引导和陪伴...',
-    tags: ['线下活动', '公益'],
-    author: '公益小队',
-    time: '2小时前',
-    views: 800,
-    likes: 56,
-    answerCount: 12, // 这里的 answerCount 代表评论数
-    categoryId: 4
-  },
-  {
-    id: 3,
-    type: 'qa',
-    title: '{}内必须包含[]的js正则怎么写？',
-    desc: '业务需求验证一个复杂的JSON字符串格式...',
-    tags: ['正则', 'JavaScript'],
-    author: 'Web新手',
-    time: '4小时前',
-    views: 45,
-    likes: 0,
-    answerCount: 1,
-    isSolved: true, // 已解决
-    categoryId: 1
-  },
-  {
-    id: 4,
-    type: 'discuss',
-    title: '最近发现一个很好用的读屏软件插件',
-    desc: '分享给大家，它可以极大提高浏览代码的效率...',
-    tags: ['工具分享'],
-    author: '极客视障',
-    time: '1天前',
-    views: 330,
-    likes: 22,
-    answerCount: 8,
-    categoryId: 3
+// 获取分类列表
+const fetchCategories = async () => {
+  try {
+    const data = await getCategoryList()
+    // 添加"综合推荐"选项
+    categories.value = [
+      { id: 0, name: '综合推荐', icon: 'Monitor' },
+      ...data.map(c => ({ id: c.categoryId, name: c.name, icon: c.icon || 'QuestionFilled' }))
+    ]
+  } catch (error) {
+    console.error('获取分类失败:', error)
   }
-])
+}
+
+// 混合数据源（包含问答和普通帖子）
+const allPosts = ref([])
+
+// 解析标签JSON
+const parseTags = (tagsJson) => {
+  if (!tagsJson) return []
+  if (Array.isArray(tagsJson)) return tagsJson
+  try {
+    return JSON.parse(tagsJson)
+  } catch (error) {
+    return []
+  }
+}
+
+// 获取帖子列表
+const fetchPosts = async () => {
+  loading.value = true
+  try {
+    const params = {
+      page: 1,
+      size: 20,
+      categoryId: activeCategory.value === 0 ? undefined : activeCategory.value,
+      sort: sortType.value
+    }
+    
+    const response = await getQuestionList(params)
+    const records = response.records || []
+    
+    // 转换数据格式
+    allPosts.value = records.map(q => ({
+      id: q.questionId,
+      type: 'qa',
+      title: q.title,
+      desc: q.content?.substring(0, 100) || '',
+      tags: parseTags(q.tags),
+      author: q.authorName || '匿名用户',
+      time: q.createTimeStr || q.createTime,
+      views: q.views || 0,
+      likes: q.likes || 0,
+      answerCount: q.answers || 0,
+      isSolved: q.isSolved === 1,
+      categoryId: q.categoryId
+    }))
+  } catch (error) {
+    ElMessage.error('获取帖子列表失败')
+    console.error('获取帖子列表失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
 
 // 筛选逻辑
 const filteredPosts = computed(() => {
@@ -161,7 +167,20 @@ const filteredPosts = computed(() => {
 
 const filterPosts = (id) => {
   activeCategory.value = id
+  fetchPosts()
 }
+
+// 监听排序类型变化
+const handleSortChange = (type) => {
+  sortType.value = type
+  fetchPosts()
+}
+
+// 页面加载时获取数据
+onMounted(() => {
+  fetchCategories()
+  fetchPosts()
+})
 </script>
 
 <style scoped lang="scss">

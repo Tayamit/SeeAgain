@@ -79,8 +79,26 @@ const handleLogout = () => {
     align-items: center;
     gap: 30px;
     .logo { color: #009688; cursor: pointer; margin: 0; }
-    .nav-item { text-decoration: none; color: #333; font-weight: 500; }
-    .nav-item:hover { color: #009688; }
+    .nav-item { 
+      text-decoration: none; 
+      color: #666; 
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 4px;
+      transition: all 0.2s;
+      
+      &:hover { 
+        color: #009688; 
+        background: #e0f2f1;
+      }
+      
+      // 当前激活的导航项高亮
+      &.router-link-active {
+        color: #009688;
+        font-weight: 600;
+        background: #e0f2f1;
+      }
+    }
   }
 
   .center { flex: 1; max-width: 400px; margin: 0 20px; }

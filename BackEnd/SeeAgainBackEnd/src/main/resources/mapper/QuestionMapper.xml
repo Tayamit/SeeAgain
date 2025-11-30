@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="xyz.seeagain.seeagainbackend.mapper.QuestionMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="QuestionVOMap" type="xyz.seeagain.seeagainbackend.pojo.vo.QuestionVO">
+        <id column="question_id" property="questionId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="author_id" property="authorId"/>
+        <result column="author_name" property="authorName"/>
+        <result column="author_avatar" property="authorAvatar"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="tags" property="tags"/>
+        <result column="views" property="views"/>
+        <result column="likes" property="likes"/>
+        <result column="answers" property="answers"/>
+        <result column="is_solved" property="isSolved"/>
+        <result column="accepted_answer_id" property="acceptedAnswerId"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 分页查询问题列表 -->
+    <select id="selectQuestionPage" resultMap="QuestionVOMap">
+        SELECT 
+            q.question_id,
+            q.title,
+            q.content,
+            q.author_id,
+            u.name as author_name,
+            u.avatar as author_avatar,
+            q.category_id,
+            c.name as category_name,
+            q.tags,
+            q.views,
+            q.likes,
+            q.answers,
+            q.is_solved,
+            q.accepted_answer_id,
+            q.create_time
+        FROM question q
+        LEFT JOIN user u ON q.author_id = u.user_id
+        LEFT JOIN category c ON q.category_id = c.category_id
+        WHERE q.status = 1
+        <if test="categoryId != null">
+            AND q.category_id = #{categoryId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND ( q.title LIKE CONCAT('%', #{keyword}, '%') OR q.content LIKE CONCAT('%', #{keyword}, '%') )
+        </if>
+        <choose>
+            <when test="sort == 'new'">
+                ORDER BY q.create_time DESC
+            </when>
+            <when test="sort == 'hot'">
+                ORDER BY q.likes DESC, q.answers DESC
+            </when>
+            <when test="sort == 'unanswered'">
+                ORDER BY q.is_solved ASC, q.create_time DESC
+            </when>
+            <otherwise>
+                ORDER BY q.create_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 根据ID查询问题详情 -->
+    <select id="selectQuestionById" resultMap="QuestionVOMap">
+        SELECT 
+            q.question_id,
+            q.title,
+            q.content,
+            q.author_id,
+            u.name as author_name,
+            u.avatar as author_avatar,
+            q.category_id,
+            c.name as category_name,
+            q.tags,
+            q.views,
+            q.likes,
+            q.answers,
+            q.is_solved,
+            q.accepted_answer_id,
+            q.create_time
+        FROM question q
+        LEFT JOIN user u ON q.author_id = u.user_id
+        LEFT JOIN category c ON q.category_id = c.category_id
+        WHERE q.question_id = #{questionId} AND q.status = 1
+    </select>
+
+    <!-- 增加浏览量 -->
+    <update id="increaseViews">
+        UPDATE question SET views = views + 1 WHERE question_id = #{questionId}
+    </update>
+
+    <!-- 更新点赞数 -->
+    <update id="updateLikes">
+        UPDATE question SET likes = likes + #{increment} WHERE question_id = #{questionId}
+    </update>
+
+    <!-- 更新回答数量 -->
+    <update id="updateAnswerCount">
+        UPDATE question SET answers = answers + #{increment} WHERE question_id = #{questionId}
+    </update>
+
+    <!-- 设置采纳答案 -->
+    <update id="setAcceptedAnswer">
+        UPDATE question SET 
+            accepted_answer_id = #{answerId},
+            is_solved = 1,
+            update_time = NOW()
+        WHERE question_id = #{questionId}
+    </update>
+
+    <!-- 获取热门问题 -->
+    <select id="selectHotQuestions" resultMap="QuestionVOMap">
+        SELECT 
+            q.question_id,
+            q.title,
+            q.content,
+            q.author_id,
+            u.name as author_name,
+            u.avatar as author_avatar,
+            q.category_id,
+            c.name as category_name,
+            q.tags,
+            q.views,
+            q.likes,
+            q.answers,
+            q.is_solved,
+            q.accepted_answer_id,
+            q.create_time
+        FROM question q
+        LEFT JOIN user u ON q.author_id = u.user_id
+        LEFT JOIN category c ON q.category_id = c.category_id
+        WHERE q.status = 1
+        ORDER BY q.likes DESC, q.answers DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>
