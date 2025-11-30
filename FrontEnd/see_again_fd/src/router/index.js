@@ -1,38 +1,27 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-import LoginView from '../views/LoginView.vue'
-import CommunityView from '../views/CommunityView.vue'
-import LocationView from '../views/LocationView.vue'
-import ProfileView from '../views/ProfileView.vue'
+import Home from '../views/Home.vue'
+import QAList from '../views/QAList.vue'
+import Login from '../views/Login.vue'
+import Profile from '../views/Profile.vue'
+import Ask from '../views/Ask.vue'
+// 引入新页面
+import Community from '../views/Community.vue'
+import Map from '../views/Map.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: HomeView
-    },
-    {
-      path: '/login',
-      name: 'login',
-      component: LoginView
-    },
-    {
-      path: '/community',
-      name: 'community',
-      component: CommunityView
-    },
-    {
-      path: '/locations',
-      name: 'locations',
-      component: LocationView
-    },
-    {
-      path: '/profile',
-      name: 'profile',
-      component: ProfileView
-    }
+    { path: '/', component: Home },
+    { path: '/community', component: Community }, // 社区（包含问答）
+
+    { path: '/qa/detail', component: () => import('../views/QADetail.vue') },
+
+    // 提问/发帖页
+    { path: '/ask', component: Ask },
+
+    { path: '/map', component: Map },
+    { path: '/login', component: Login },
+    { path: '/profile', component: Profile },
   ]
 })
 

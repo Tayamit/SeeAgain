@@ -1,18 +1,15 @@
-<script setup>
-import { RouterView } from 'vue-router'
-import NavBar from './components/NavBar.vue'
-</script>
-
 <template>
   <NavBar />
-  <main>
-    <RouterView />
-  </main>
+  <div class="main-content">
+    <router-view />
+  </div>
 </template>
 
-<style scoped>
-main {
-  flex: 1;
-  padding: 20px;
-}
+<script setup>
+import NavBar from '@/components/NavBar.vue'
+</script>
+
+<style>
+body { margin: 0; font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif; background-color: #f5f7fa; }
+.main-content { min-height: calc(100vh - 60px); }
 </style>
