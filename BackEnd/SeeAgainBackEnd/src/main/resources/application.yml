@@ -15,16 +15,17 @@ spring:
     exclude: org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
 seeagain:
   jwt:
+    #管理员令牌
     # 设置jwt签名加密时使用的秘钥
     admin-secret-key: asiovvofdivmopmcmivbuiamPOASNpbMIONCNOASv
     # 设置jwt过期时间
-    admin-ttl: 720000000
+    admin-ttl: 720000000    #8.33天
     # 设置前端传递过来的令牌名称
     admin-token-name: token
-
-    user-secret-key: asiovvofdivmopmcmivbuiamPOASNpbMIONCNOASv
+    #用户令牌
+    user-secret-key: lasiojasoidn@*(asodiASDJIOCASCZ123455
     user-token-name: authentication
-    user-ttl: 720000000
+    user-ttl: 86400000    #1天
 # MyBatis配置
 mybatis:
   configuration:

@@ -57,9 +57,9 @@ public class AdminServiceImpl implements AdminService {
         }
         // 进行jwt签名--查询结果一致
         HashMap<String, Object> claims = new HashMap<>();
-        claims.put(JwtClaimsConstant.ADMIN_ID, admin.getAdminId());
+        claims.put(JwtClaimsConstant.SUBJECT, admin.getAdminId());
         claims.put(JwtClaimsConstant.NAME, admin.getName());
-        claims.put(JwtClaimsConstant.USERNAME, admin.getUsername());
+        claims.put(JwtClaimsConstant.ISSUEDAT, admin.getUsername());
         String jwt = JwtUtil.createJWT(jwtProperties.getAdminSecretKey(), jwtProperties.getAdminTtl(), claims);
         // 封装vo对象并返回
         AdminVO adminVO = AdminVO.builder()

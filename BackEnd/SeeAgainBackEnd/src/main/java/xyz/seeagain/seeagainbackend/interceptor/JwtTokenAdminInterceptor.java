@@ -61,7 +61,7 @@ public class JwtTokenAdminInterceptor implements HandlerInterceptor {
         //5.jwt令牌不为空，解析令牌
         try {
             Claims claims = JwtUtil.parseJWT(jwtProperties.getAdminSecretKey(), jwt);
-            Integer adminId = Integer.valueOf(claims.get(JwtClaimsConstant.ADMIN_ID).toString()); // 获取adminId
+            Integer adminId = Integer.valueOf(claims.get(JwtClaimsConstant.SUBJECT).toString()); // 获取adminId
             log.info("当前登录的adminId为：{}",adminId);
             BaseContext.setCurrentId(adminId);          // 设置当前线程的adminId
             //6.放行
