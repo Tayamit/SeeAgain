@@ -6,7 +6,7 @@ package xyz.seeagain.seeagainbackend.common.constant;
  */
 public class JwtClaimsConstant {
 
-    /** 主题（Subject，通常存放 userId） */
+    /** 主题（Subject，通常存放 id） */
     public static final String SUBJECT = "sub";
 
     /** 签发时间（Issued At） */

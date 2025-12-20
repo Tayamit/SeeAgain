@@ -10,17 +10,17 @@ import org.springframework.stereotype.Component;
 public class JwtProperties {
 
     /**
-     * 管理端员工生成jwt令牌相关配置
+     * JWT 签名密钥
      */
-    private String adminSecretKey;
-    private long adminTtl;
-    private String adminTokenName;
+    private String secretKey;
 
     /**
-     * 用户端微信用户生成jwt令牌相关配置
+     * JWT 过期时间（毫秒）
      */
-    private String userSecretKey;
-    private long userTtl;
-    private String userTokenName;
+    private long ttl;
 
+    /**
+     * 请求头中 token 的名称
+     */
+    private String tokenName;
 }

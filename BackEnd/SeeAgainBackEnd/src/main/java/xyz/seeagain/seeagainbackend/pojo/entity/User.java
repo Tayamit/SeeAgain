@@ -16,44 +16,29 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class User {
-    /**
-     * 用户唯一标识符
-     */
-    private Integer userId;
 
-    /**
-     * 用户姓名
-     */
-    private String name;
+    /** 用户ID */
+    private Long userId;
 
-    /**
-     * 用户名（用于登录）
-     */
-    private String username;
+    /** 微信openid */
+    private String openId;
 
-    /**
-     * 用户密码
-     */
-    private String password;
+    /** 用户昵称 */
+    private String nickname;
 
-    /**
-     * 用户头像URL
-     */
+    /** 用户头像URL */
     private String avatar;
 
-    /**
-     * 用户邮箱
-     */
-    private String mail;
+    /** 用户手机号 */
+    private String phone;
 
-    /**
-     * 微信openid（用于微信登录）
-     */
-    private String openid;
+    /** 用户状态：0-正常，1-禁用 */
+    private Integer status;
 
-    /**
-     * 用户个人简介
-     */
-    private String profile;
+    /** 创建时间 */
+    private LocalDateTime createTime;
+
+    /** 更新时间 */
+    private LocalDateTime updateTime;
+
 }
-

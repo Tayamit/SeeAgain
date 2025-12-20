@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import xyz.seeagain.seeagainbackend.interceptor.JwtTokenAdminInterceptor;
+import xyz.seeagain.seeagainbackend.interceptor.JwtTokenInterceptor;
 
 /**
  * SpringMVC配置类
@@ -15,7 +15,7 @@ import xyz.seeagain.seeagainbackend.interceptor.JwtTokenAdminInterceptor;
 public class WebConfig implements WebMvcConfigurer {
 
     @Autowired
-    JwtTokenAdminInterceptor jwtTokenAdminInterceptor;
+    JwtTokenInterceptor jwtTokenInterceptor;
 
     /**
      * 拦截器配置
@@ -23,7 +23,9 @@ public class WebConfig implements WebMvcConfigurer {
      */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(jwtTokenAdminInterceptor).addPathPatterns("/**").excludePathPatterns("/login");     // 添加拦截器
+        registry.addInterceptor(jwtTokenInterceptor).addPathPatterns("/**").excludePathPatterns(
+                "wx/login"
+        );     // 添加拦截器
     }
 
     /**

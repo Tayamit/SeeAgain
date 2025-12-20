@@ -8,10 +8,10 @@ public class MessageConstant {
     public static final String ACCOUNT_NOT_FOUND = "账号不存在";
     public static final String ALREADY_EXISTS = "已存在";
     public static final String UNKNOWN_ERROR = "未知错误";
-    public static final String ADMIN_NOT_LOGIN = "管理员未登录";
-    public static final String USER_NOT_LOGIN = "用户未登录";
+    public static final String NOT_LOGIN = "未登录";
     public static final String REQUEST_SUCCESS = "请求成功";
     public static final String INSUFFICIENT_PERMISSIONS = "权限不足";
     public static final String USERNAME_EXISTS = "该用户已存在";
     public static final String USER_NOT_FOUND = "用户不存在";
+    public static final String TOKEN_EXPIRED = "token已过期";
 }

@@ -6,52 +6,26 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * 用户实体类
- * 用于表示系统中的用户信息
+ * 用户视图对象
  */
 @Builder
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserVO {
-    /**
-     * 用户唯一标识符
-     */
-    private Integer userId;
 
-    /**
-     * 用户姓名
-     */
-    private String name;
+    private Long userId;
 
-    /**
-     * 用户名（用于登录）
-     */
-    private String username;
+    private String token;
 
-    /**
-     * 用户密码
-     */
-    private String password;
+    private String role;
 
-    /**
-     * 用户头像URL
-     */
+    /** 是否是新用户（前端可引导完善资料） */
+    private Boolean isNewUser;
+
+    /** 用户昵称（后续通过 getUserProfile 获取） */
+    private String nickname;
+
+    /** 头像 */
     private String avatar;
-
-    /**
-     * 用户邮箱
-     */
-    private String mail;
-
-    /**
-     * 微信openid（用于微信登录）
-     */
-    private String openid;
-
-    /**
-     * 用户个人简介
-     */
-    private String profile;
 }
-

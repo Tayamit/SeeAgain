@@ -2,18 +2,27 @@ package xyz.seeagain.seeagainbackend.common.context;
 
 public class BaseContext {
 
-    public static ThreadLocal<Integer> threadLocal = new ThreadLocal<>();
+    private static final ThreadLocal<Long> ID = new ThreadLocal<>();        //可以存userId或者adminId,需要通过角色判断
+    private static final ThreadLocal<String> ROLE = new ThreadLocal<>();
 
-    public static void setCurrentId(Integer id) {
-        threadLocal.set(id);
+    public static void setId(Long id) {
+        ID.set(id);
     }
 
-    public static Integer getCurrentId() {
-        return threadLocal.get();
+    public static Long getId() {
+        return ID.get();
     }
 
-    public static void removeCurrentId() {
-        threadLocal.remove();
+    public static void setRole(String role) {
+        ROLE.set(role);
     }
 
+    public static String getRole() {
+        return ROLE.get();
+    }
+
+    public static void clear() {
+        ID.remove();
+        ROLE.remove();
+    }
 }

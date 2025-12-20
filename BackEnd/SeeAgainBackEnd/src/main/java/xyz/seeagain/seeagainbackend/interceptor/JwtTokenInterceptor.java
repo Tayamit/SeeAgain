@@ -15,6 +15,7 @@ import xyz.seeagain.seeagainbackend.common.context.BaseContext;
 import xyz.seeagain.seeagainbackend.common.properties.JwtProperties;
 import xyz.seeagain.seeagainbackend.common.result.Result;
 import xyz.seeagain.seeagainbackend.common.utils.JwtUtil;
+import xyz.seeagain.seeagainbackend.enums.UserRole;
 
 /**
  * 定义拦截器
@@ -22,7 +23,7 @@ import xyz.seeagain.seeagainbackend.common.utils.JwtUtil;
  */
 @Slf4j
 @Component
-public class JwtTokenAdminInterceptor implements HandlerInterceptor {
+public class JwtTokenInterceptor implements HandlerInterceptor {
 
     @Autowired
     JwtProperties jwtProperties;
@@ -40,16 +41,14 @@ public class JwtTokenAdminInterceptor implements HandlerInterceptor {
         }
 
         // 3.从请求头中获取jwt令牌
-        String jwt = request.getHeader(jwtProperties.getAdminTokenName());
+        String jwt = request.getHeader(jwtProperties.getTokenName());
 
         //4.判断jwt令牌是否为空
         if (jwt == null || jwt.equals("")) {
-            log.info("请求头"+jwtProperties.getAdminTokenName()+"为空，非法访问");
-            Result error = Result.error(MessageConstant.ADMIN_NOT_LOGIN);
-
+            log.info("请求头"+jwtProperties.getTokenName()+"为空，非法访问");
+            Result error = Result.error(MessageConstant.NOT_LOGIN);
             // 设置响应内容类型和字符编码
             response.setContentType("application/json;charset=UTF-8");
-
             //通过Jackson序列化为Json并返回给前端
             ObjectMapper objectMapper = new ObjectMapper();
             String json = objectMapper.writeValueAsString(error);
@@ -60,17 +59,35 @@ public class JwtTokenAdminInterceptor implements HandlerInterceptor {
 
         //5.jwt令牌不为空，解析令牌
         try {
-            Claims claims = JwtUtil.parseJWT(jwtProperties.getAdminSecretKey(), jwt);
-            Integer adminId = Integer.valueOf(claims.get(JwtClaimsConstant.SUBJECT).toString()); // 获取adminId
-            log.info("当前登录的adminId为：{}",adminId);
-            BaseContext.setCurrentId(adminId);          // 设置当前线程的adminId
+            Claims claims = JwtUtil.parseJWT(jwtProperties.getSecretKey(), jwt);
+            //判断令牌是否过期
+            Long expirationTime = (Long) claims.get(JwtClaimsConstant.EXPIRATION);
+            if (System.currentTimeMillis() > expirationTime) {
+                log.info("令牌已过期，非法访问");
+                Result error = Result.error(MessageConstant.TOKEN_EXPIRED);
+                //通过Jackson序列化为Json并返回给前端
+                ObjectMapper objectMapper = new ObjectMapper();
+                String json = objectMapper.writeValueAsString(error);
+                response.getWriter().write(json);
+                return false;
+            }
+            Long id = Long.valueOf(claims.get(JwtClaimsConstant.SUBJECT).toString());
+            String role = claims.get(JwtClaimsConstant.ROLE).toString();
+            if (UserRole.USER.getCode().equals(role)) {
+                log.info("当前登录的adminId为：{}",id);
+            }
+            if (UserRole.ADMIN.getCode().equals(role)) {
+                log.info("当前登录的userId为：{}",id);
+            }
+            BaseContext.setId(id);          // 设置当前线程的id
+            BaseContext.setRole(role);      // 设置当前线程的role
             //6.放行
             log.info("令牌合法，放行");
             return true;
         } catch (Exception e) {
             e.printStackTrace();
             log.info("令牌解析失败，非法访问");
-            Result error = Result.error(MessageConstant.ADMIN_NOT_LOGIN);   // 返回错误信息
+            Result error = Result.error(MessageConstant.UNKNOWN_ERROR);   // 返回错误信息
             //通过Jackson序列化为Json并返回给前端
             ObjectMapper objectMapper = new ObjectMapper();
             String json = objectMapper.writeValueAsString(error);
@@ -86,6 +103,7 @@ public class JwtTokenAdminInterceptor implements HandlerInterceptor {
 
     @Override   // 在DispatcherServlet完全处理完请求后被调用
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+        BaseContext.clear();
         HandlerInterceptor.super.afterCompletion(request, response, handler, ex);
     }
 }

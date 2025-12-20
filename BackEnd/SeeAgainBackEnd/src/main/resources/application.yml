@@ -8,24 +8,19 @@ spring:
     name: SeeAgainBackEnd
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3306/see_again?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://192.168.177.129:3306/see_again
     username: root
-    password: d18162632236
+    password: 26f82c57c90a81f6
   autoconfigure:
     exclude: org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
 seeagain:
   jwt:
-    #管理员令牌
-    # 设置jwt签名加密时使用的秘钥
-    admin-secret-key: asiovvofdivmopmcmivbuiamPOASNpbMIONCNOASv
-    # 设置jwt过期时间
-    admin-ttl: 720000000    #8.33天
-    # 设置前端传递过来的令牌名称
-    admin-token-name: token
-    #用户令牌
-    user-secret-key: lasiojasoidn@*(asodiASDJIOCASCZ123455
-    user-token-name: authentication
-    user-ttl: 86400000    #1天
+    # JWT 签名密钥
+    secret-key: asiovvofdivmopmcmivbuiamPOASNpbMIONCNOASv
+    # token 有效期（毫秒）
+    ttl: 86400000   # 1 天
+    # 前端请求头中的 token 名称
+    token-name: Authorization
 # MyBatis配置
 mybatis:
   configuration:
@@ -37,3 +32,7 @@ mybatis:
 logging:
     level:
         com.seeagain.mapper: debug
+wx:
+  miniapp:
+    appid: wx5bc12ef3a8a974f1
+    secret: d26cb5ce9316687f8125d15244567e42
