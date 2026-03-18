@@ -74,8 +74,8 @@
           </el-col>
           <el-col :span="12">
             <el-card class="practice-card">
-              <h4><el-icon><Edit /></el-icon> 盲文书写练习</h4>
-              <p>根据提示，点击正确的盲文点位</p>
+              <h4><el-icon><Edit /></el-icon> 盲文键盘基础练习</h4>
+              <p>听从语音指引，选择正确的按钮，快速熟悉键盘</p>
               <el-button @click="startPractice('write')">开始练习</el-button>
             </el-card>
           </el-col>
@@ -101,8 +101,11 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Reading, EditPen, Document, Aim, Edit, VideoCamera, Headset, Download, Link } from '@element-plus/icons-vue'
+
+const router = useRouter()
 
 const resources = ref([
   { id: 1, title: '视频教程', desc: '专业讲师录制的盲文教学视频', icon: 'VideoCamera', color: '#e74c3c' },
@@ -112,11 +115,27 @@ const resources = ref([
 ])
 
 const startLearn = (type) => {
+  if (type === 'alphabet') {
+    router.push('/learn/alphabet')
+    return
+  }
+  if (type === 'basic') {
+    router.push('/learn/basic')
+    return
+  }
   ElMessage.info('课程内容开发中，敬请期待...')
 }
 
 const startPractice = (type) => {
-  ElMessage.info('练习功能开发中，敬请期待...')
+  if (type === 'write') {
+    router.push('/learn/keyboard')
+    return
+  }
+  if (type === 'recognize') {
+    ElMessage.info('识别练习开发中...')
+    return
+  }
+  ElMessage.info('练习功能开发中...')
 }
 </script>
 
