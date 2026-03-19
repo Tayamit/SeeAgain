@@ -9,15 +9,21 @@ import Learn from '../views/Learn.vue'
 import LearnAlphabet from '../views/LearnAlphabet.vue'
 import LearnBasic from '../views/LearnBasic.vue'
 import LearnKeyboard from '../views/LearnKeyboard.vue'
+import LearnNumber from '../views/LearnNumber.vue'
+import LearnChinese from '../views/LearnChinese.vue'
+import LearnTest from '../views/LearnTest.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', component: Home },
     { path: '/learn', component: Learn },           // 学习中心
-    { path: '/learn/alphabet', component: LearnAlphabet }, // 字母与数字盲文教学
+    { path: '/learn/alphabet', component: LearnAlphabet }, // 字母盲文教学
+    { path: '/learn/number', component: LearnNumber },   // 数字盲文教学
     { path: '/learn/basic', component: LearnBasic }, // 基础入门
     { path: '/learn/keyboard', component: LearnKeyboard }, // 键盘练习
+    { path: '/learn/chinese', component: LearnChinese }, // 汉语盲文教学
+    { path: '/learn/test', component: LearnTest }, // 字母与数字测试
     { path: '/community', component: Community },   // 社区
     { path: '/qa/detail', component: () => import('../views/QADetail.vue') },
     { path: '/ask', component: Ask },               // 提问

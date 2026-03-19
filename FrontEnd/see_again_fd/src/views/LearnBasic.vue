@@ -39,14 +39,14 @@
             <div class="dots-demo">
               <div class="demo-row">
                 <span class="demo-dot">1</span>
-                <span class="demo-dot">2</span>
-              </div>
-              <div class="demo-row">
-                <span class="demo-dot">3</span>
                 <span class="demo-dot">4</span>
               </div>
               <div class="demo-row">
+                <span class="demo-dot">2</span>
                 <span class="demo-dot">5</span>
+              </div>
+              <div class="demo-row">
+                <span class="demo-dot">3</span>
                 <span class="demo-dot">6</span>
               </div>
               <div class="demo-row">
@@ -81,6 +81,7 @@ const isLearning = ref(false)
 const isSpeaking = ref(false)
 
 let inactivityTimerId = null
+let isActive = true  // 组件活跃标记，退出时阻断语音链
 
 // 语音相关
 let zhVoice = null
@@ -95,6 +96,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  isActive = false
   clearInactivityTimer()
   stopSpeaking()
 })
@@ -108,6 +110,7 @@ function initSpeech() {
 }
 
 async function speak(text) {
+  if (!isActive) return
   if (!speechReady) return
 
   return new Promise((resolve) => {
@@ -123,17 +126,21 @@ async function speak(text) {
     }
 
     utterance.onstart = () => {
-      isSpeaking.value = true
+      if (isActive) isSpeaking.value = true
     }
 
     utterance.onend = () => {
-      isSpeaking.value = false
-      resolve()
+      if (isActive) {
+        isSpeaking.value = false
+        resolve()
+      }
     }
 
     utterance.onerror = () => {
-      isSpeaking.value = false
-      resolve()
+      if (isActive) {
+        isSpeaking.value = false
+        resolve()
+      }
     }
 
     window.speechSynthesis.speak(utterance)

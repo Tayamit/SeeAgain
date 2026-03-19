@@ -39,7 +39,7 @@
               <div class="braille-title">当前字母盲文点阵（6 点盲文）</div>
               <div class="braille-grid">
                 <div
-                  v-for="dot in 6"
+                  v-for="dot in [1, 4, 2, 5, 3, 6]"
                   :key="dot"
                   class="braille-dot"
                   :class="{ active: currentPattern.includes(dot) }"
@@ -150,6 +150,7 @@ let inactivityTimerId = null
 let exitTimerId = null  // 4次超时后15秒退出计时器
 let zhVoice = null
 let speechReady = false
+let isActive = true  // 组件活跃标记，退出时阻断语音链
 let key7PressTime = null  // 7键按下时间
 let key8PressTime = null  // 8键按下时间
 
@@ -209,6 +210,7 @@ function waitForSpeechReady() {
 }
 
 function speak(text) {
+  if (!isActive) return Promise.resolve()
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return new Promise(resolve => setTimeout(resolve, 400))
   }
@@ -220,8 +222,8 @@ function speak(text) {
     }
     u.lang = 'zh-CN'
     u.rate = 0.9
-    u.onend = () => resolve()
-    u.onerror = () => resolve()
+    u.onend = () => { if (isActive) resolve() }
+    u.onerror = () => { if (isActive) resolve() }
 
     // 尝试直接播放
     try {
@@ -666,6 +668,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  isActive = false
   isLearningActive.value = false  // 标记学习已停止
   window.removeEventListener('keydown', handleKeyDown)
   window.removeEventListener('keyup', handleKeyUp)

@@ -48,8 +48,8 @@
           <div class="braille-letter">{{ currentShowLetter }}</div>
           <div class="braille-dots">
             <div
-              v-for="(dot, index) in 6"
-              :key="index"
+              v-for="dot in [1, 4, 2, 5, 3, 6]"
+              :key="dot"
               class="dot"
               :class="{ active: displayDots.includes(dot) }"
             >
@@ -86,14 +86,14 @@
         <div class="keyboard-visual">
           <div class="keyboard-row">
             <div class="key key-num" :class="{ active: currentInput.includes(1) || displayDots.includes(1) }">1</div>
-            <div class="key key-num" :class="{ active: currentInput.includes(2) || displayDots.includes(2) }">2</div>
-          </div>
-          <div class="keyboard-row">
-            <div class="key key-num" :class="{ active: currentInput.includes(3) || displayDots.includes(3) }">3</div>
             <div class="key key-num" :class="{ active: currentInput.includes(4) || displayDots.includes(4) }">4</div>
           </div>
           <div class="keyboard-row">
+            <div class="key key-num" :class="{ active: currentInput.includes(2) || displayDots.includes(2) }">2</div>
             <div class="key key-num" :class="{ active: currentInput.includes(5) || displayDots.includes(5) }">5</div>
+          </div>
+          <div class="keyboard-row">
+            <div class="key key-num" :class="{ active: currentInput.includes(3) || displayDots.includes(3) }">3</div>
             <div class="key key-num" :class="{ active: currentInput.includes(6) || displayDots.includes(6) }">6</div>
           </div>
           <div class="keyboard-row">
@@ -126,6 +126,7 @@ const displayDots = ref([])
 // 超时相关
 const INACTIVITY_TIMEOUT = 10000
 let inactivityTimerId = null
+let isActive = true  // 组件活跃标记，退出时阻断语音链
 
 let isTestCompleted = ref(false)
 
@@ -175,6 +176,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  isActive = false
   clearInactivityTimer()
   stopSpeaking()
 })
@@ -189,6 +191,7 @@ function initSpeech() {
 }
 
 async function speak(text) {
+  if (!isActive) return
   if (!speechReady) {
     console.warn('语音未准备好')
     return
@@ -207,17 +210,21 @@ async function speak(text) {
     }
 
     utterance.onstart = () => {
-      isSpeaking.value = true
+      if (isActive) isSpeaking.value = true
     }
 
     utterance.onend = () => {
-      isSpeaking.value = false
-      resolve()
+      if (isActive) {
+        isSpeaking.value = false
+        resolve()
+      }
     }
 
     utterance.onerror = () => {
-      isSpeaking.value = false
-      resolve()
+      if (isActive) {
+        isSpeaking.value = false
+        resolve()
+      }
     }
 
     window.speechSynthesis.speak(utterance)
@@ -400,16 +407,18 @@ async function handleKeyDown(e) {
     if (['1', '2', '3', '4', '5', '6', '7', '8'].includes(key)) {
       e.preventDefault()
       const n = Number(key)
+
       exploredKeys.value.add(n)
 
       let row, col
-      if (n <= 6) {
-        row = Math.ceil(n / 2)
-        col = (n % 2) || 2
-      } else {
-        row = 4
-        col = n === 7 ? 1 : 2
-      }
+      if (n === 7) { row = 4; col = 1 }
+      else if (n === 8) { row = 4; col = 2 }
+      else if (n === 1) { row = 1; col = 1 }
+      else if (n === 4) { row = 1; col = 2 }
+      else if (n === 2) { row = 2; col = 1 }
+      else if (n === 5) { row = 2; col = 2 }
+      else if (n === 3) { row = 3; col = 1 }
+      else if (n === 6) { row = 3; col = 2 }
 
       await speak(`第${numberToChinese(col)}列第${numberToChinese(row)}行，数字${n}`)
 
