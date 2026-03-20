@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="xyz.seeagain.seeagainbackend.mapper.QuestionCollectMapper">
+
+    <!-- 检查用户是否已收藏问题 -->
+    <select id="existsByUserIdAndQuestionId" resultType="int">
+        SELECT COUNT(*) FROM question_collect WHERE user_id = #{userId} AND question_id = #{questionId}
+    </select>
+
+    <!-- 删除用户的收藏 -->
+    <delete id="deleteByUserIdAndQuestionId">
+        DELETE FROM question_collect WHERE user_id = #{userId} AND question_id = #{questionId}
+    </delete>
+
+</mapper>

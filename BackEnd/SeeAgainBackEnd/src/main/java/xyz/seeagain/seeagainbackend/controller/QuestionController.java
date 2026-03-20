@@ -66,4 +66,42 @@ public class QuestionController {
         questionService.likeQuestion(questionId, userId);
         return Result.success();
     }
+
+    /**
+     * 收藏问题
+     */
+    @PostMapping("/collect")
+    public Result collectQuestion(@RequestParam Long questionId, @RequestParam Long userId) {
+        log.info("收藏问题: questionId={}, userId={}", questionId, userId);
+        questionService.collectQuestion(questionId, userId);
+        return Result.success();
+    }
+
+    /**
+     * 取消收藏问题
+     */
+    @PostMapping("/uncollect")
+    public Result uncollectQuestion(@RequestParam Long questionId, @RequestParam Long userId) {
+        log.info("取消收藏问题: questionId={}, userId={}", questionId, userId);
+        questionService.uncollectQuestion(questionId, userId);
+        return Result.success();
+    }
+
+    /**
+     * 检查是否已收藏
+     */
+    @GetMapping("/isCollected")
+    public Result<Boolean> isCollected(@RequestParam Long questionId, @RequestParam Long userId) {
+        boolean collected = questionService.isCollected(questionId, userId);
+        return Result.success(collected);
+    }
+
+    /**
+     * 检查是否已点赞
+     */
+    @GetMapping("/isLiked")
+    public Result<Boolean> isLiked(@RequestParam Long questionId, @RequestParam Long userId) {
+        boolean liked = questionService.isLiked(questionId, userId);
+        return Result.success(liked);
+    }
 }

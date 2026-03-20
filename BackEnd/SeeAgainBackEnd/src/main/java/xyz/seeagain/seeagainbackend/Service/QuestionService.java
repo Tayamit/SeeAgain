@@ -36,4 +36,24 @@ public interface QuestionService {
      * 取消点赞问题
      */
     void unlikeQuestion(Long questionId, Long userId);
+
+    /**
+     * 收藏问题
+     */
+    void collectQuestion(Long questionId, Long userId);
+
+    /**
+     * 取消收藏问题
+     */
+    void uncollectQuestion(Long questionId, Long userId);
+
+    /**
+     * 检查用户是否已收藏问题
+     */
+    boolean isCollected(Long questionId, Long userId);
+
+    /**
+     * 检查用户是否已点赞问题
+     */
+    boolean isLiked(Long questionId, Long userId);
 }

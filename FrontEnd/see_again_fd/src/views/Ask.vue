@@ -9,6 +9,17 @@
       <el-form-item label="标题" prop="title">
         <el-input v-model="form.title" placeholder="请输入标题，用问号结尾" />
       </el-form-item>
+
+      <el-form-item label="板块" prop="categoryId">
+        <el-select v-model="form.categoryId" placeholder="请选择板块" style="width: 100%">
+          <el-option
+            v-for="item in categories"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
       
       <el-form-item label="标签">
         <div class="tag-section">
@@ -56,10 +67,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, nextTick } from 'vue'
+import { ref, reactive, nextTick, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { createQuestion } from '@/api/qa'
+import { createQuestion, getCategoryList } from '@/api/qa'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
@@ -68,9 +79,26 @@ const loading = ref(false)
 const formRef = ref()
 const inputRef = ref()
 
+// 板块列表
+const categories = ref([])
+
+// 获取板块列表
+const fetchCategories = async () => {
+  try {
+    const data = await getCategoryList()
+    categories.value = data.map(c => ({
+      id: c.categoryId,
+      name: c.name
+    }))
+  } catch (error) {
+    console.error('获取板块失败:', error)
+  }
+}
+
 const form = reactive({
   title: '',
   content: '',
+  categoryId: null,
   tags: []
 })
 
@@ -78,6 +106,9 @@ const rules = {
   title: [
     { required: true, message: '请输入问题标题', trigger: 'blur' },
     { min: 5, message: '标题至少5个字符', trigger: 'blur' }
+  ],
+  categoryId: [
+    { required: true, message: '请选择板块', trigger: 'change' }
   ],
   content: [
     { required: true, message: '请输入问题内容', trigger: 'blur' },
@@ -155,6 +186,7 @@ const handlePublish = async () => {
     await createQuestion({
       title: form.title,
       content: form.content,
+      categoryId: form.categoryId,
       tags: form.tags,
       authorId: userInfo.userId || 1
     })
@@ -169,6 +201,11 @@ const handlePublish = async () => {
     loading.value = false
   }
 }
+
+// 页面加载时获取板块列表
+onMounted(() => {
+  fetchCategories()
+})
 </script>
 
 <style scoped>

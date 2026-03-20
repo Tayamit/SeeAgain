@@ -10,9 +10,13 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import xyz.seeagain.seeagainbackend.Service.QuestionService;
+import xyz.seeagain.seeagainbackend.mapper.QuestionCollectMapper;
+import xyz.seeagain.seeagainbackend.mapper.QuestionLikeMapper;
 import xyz.seeagain.seeagainbackend.mapper.QuestionMapper;
 import xyz.seeagain.seeagainbackend.pojo.dto.QuestionDTO;
 import xyz.seeagain.seeagainbackend.pojo.entity.Question;
+import xyz.seeagain.seeagainbackend.pojo.entity.QuestionCollect;
+import xyz.seeagain.seeagainbackend.pojo.entity.QuestionLike;
 import xyz.seeagain.seeagainbackend.pojo.vo.QuestionVO;
 
 import java.time.LocalDateTime;
@@ -28,6 +32,12 @@ public class QuestionServiceImpl implements QuestionService {
 
     @Autowired
     private QuestionMapper questionMapper;
+
+    @Autowired
+    private QuestionCollectMapper questionCollectMapper;
+
+    @Autowired
+    private QuestionLikeMapper questionLikeMapper;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -89,16 +99,73 @@ public class QuestionServiceImpl implements QuestionService {
 
     @Override
     public void likeQuestion(Long questionId, Long userId) {
-        // 这里可以添加点赞记录逻辑
+        // 检查是否已点赞
+        if (questionLikeMapper.existsByUserIdAndQuestionId(userId, questionId) > 0) {
+            log.info("用户{}已点赞问题{}", userId, questionId);
+            return;
+        }
+
+        // 添加点赞记录
+        QuestionLike like = QuestionLike.builder()
+                .userId(userId)
+                .questionId(questionId)
+                .createTime(LocalDateTime.now())
+                .build();
+        questionLikeMapper.insert(like);
+
+        // 增加点赞数
         questionMapper.updateLikes(questionId, 1);
         log.info("用户{}点赞问题{}", userId, questionId);
     }
 
     @Override
     public void unlikeQuestion(Long questionId, Long userId) {
-        // 这里可以添加取消点赞记录逻辑
+        // 检查是否已点赞
+        if (questionLikeMapper.existsByUserIdAndQuestionId(userId, questionId) == 0) {
+            log.info("用户{}未点赞问题{}", userId, questionId);
+            return;
+        }
+
+        // 删除点赞记录
+        questionLikeMapper.deleteByUserIdAndQuestionId(userId, questionId);
+
+        // 减少点赞数
         questionMapper.updateLikes(questionId, -1);
         log.info("用户{}取消点赞问题{}", userId, questionId);
+    }
+
+    @Override
+    public void collectQuestion(Long questionId, Long userId) {
+        // 检查是否已收藏
+        if (questionCollectMapper.existsByUserIdAndQuestionId(userId, questionId) > 0) {
+            log.info("用户{}已收藏问题{}", userId, questionId);
+            return;
+        }
+
+        QuestionCollect collect = QuestionCollect.builder()
+                .userId(userId)
+                .questionId(questionId)
+                .createTime(LocalDateTime.now())
+                .build();
+
+        questionCollectMapper.insert(collect);
+        log.info("用户{}收藏问题{}", userId, questionId);
+    }
+
+    @Override
+    public void uncollectQuestion(Long questionId, Long userId) {
+        questionCollectMapper.deleteByUserIdAndQuestionId(userId, questionId);
+        log.info("用户{}取消收藏问题{}", userId, questionId);
+    }
+
+    @Override
+    public boolean isCollected(Long questionId, Long userId) {
+        return questionCollectMapper.existsByUserIdAndQuestionId(userId, questionId) > 0;
+    }
+
+    @Override
+    public boolean isLiked(Long questionId, Long userId) {
+        return questionLikeMapper.existsByUserIdAndQuestionId(userId, questionId) > 0;
     }
 
     /**

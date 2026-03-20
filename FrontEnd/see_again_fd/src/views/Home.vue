@@ -9,9 +9,6 @@
           <el-button type="success" size="large" class="hero-btn" @click="$router.push('/community')">
             <el-icon><ChatDotSquare /></el-icon> 进入社区
           </el-button>
-          <el-button type="primary" size="large" class="hero-btn" plain @click="$router.push('/map')">
-            <el-icon><Location /></el-icon> 无障碍地图
-          </el-button>
         </div>
         <p class="sub-text">为大众和视障人士提供交流平台，促进相互了解</p>
       </div>
@@ -26,15 +23,6 @@
             <div class="info">
               <h3>问答社区</h3>
               <p>提出问题并向他人学习</p>
-            </div>
-          </div>
-        </el-col>
-        <el-col :span="6">
-          <div class="card" @click="$router.push('/map')">
-            <el-icon class="icon" color="#009688"><Location /></el-icon>
-            <div class="info">
-              <h3>无障碍地图</h3>
-              <p>发现身边友好的场所</p>
             </div>
           </div>
         </el-col>
@@ -69,37 +57,15 @@
         </el-col>
       </el-row>
     </div>
-
-    <!-- 推荐地点 -->
-    <div class="place-section">
-      <div class="section-header">
-        <h2>推荐地点</h2>
-        <el-button text type="primary" @click="$router.push('/map')">查看更多 →</el-button>
-      </div>
-      <el-row :gutter="20">
-        <el-col :span="6" v-for="place in recommendedPlaces" :key="place.id">
-          <el-card class="place-card" shadow="hover" @click="$router.push(`/place/detail?id=${place.id}`)">
-            <img :src="place.image" class="place-img" />
-            <div class="place-info">
-              <h4>{{ place.name }}</h4>
-              <p>{{ place.address }}</p>
-              <el-rate v-model="place.score" disabled show-score text-color="#ff9900" />
-            </div>
-          </el-card>
-        </el-col>
-      </el-row>
-    </div>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ChatDotSquare, Location, EditPen } from '@element-plus/icons-vue'
+import { ChatDotSquare, EditPen } from '@element-plus/icons-vue'
 import { getQuestionList } from '@/api/qa'
-import { getRecommendedPlaces } from '@/api/place'
 
 const hotQuestions = ref([])
-const recommendedPlaces = ref([])
 
 // 获取热门问题
 const fetchHotQuestions = async () => {
@@ -124,32 +90,8 @@ const fetchHotQuestions = async () => {
   }
 }
 
-// 获取推荐地点
-const fetchRecommendedPlaces = async () => {
-  try {
-    const data = await getRecommendedPlaces({ limit: 4 })
-    recommendedPlaces.value = (data || []).map(p => ({
-      id: p.placeId,
-      name: p.name,
-      address: p.address,
-      image: p.image || 'https://via.placeholder.com/300x200?text=No+Image',
-      score: Number(p.score) || 4.5
-    }))
-  } catch (error) {
-    console.error('获取推荐地点失败:', error)
-    // 使用默认数据
-    recommendedPlaces.value = [
-      { id: 1, name: '北京图书馆', address: '北京市海淀区', image: 'https://via.placeholder.com/300x200?text=Library', score: 4.8 },
-      { id: 2, name: '奥林匹克公园', address: '北京市朝阳区', image: 'https://via.placeholder.com/300x200?text=Park', score: 4.6 },
-      { id: 3, name: '国家博物馆', address: '北京市东城区', image: 'https://via.placeholder.com/300x200?text=Museum', score: 4.9 },
-      { id: 4, name: '中关村购物中心', address: '北京市海淀区', image: 'https://via.placeholder.com/300x200?text=Mall', score: 4.5 }
-    ]
-  }
-}
-
 onMounted(() => {
   fetchHotQuestions()
-  fetchRecommendedPlaces()
 })
 </script>
 
@@ -193,7 +135,7 @@ onMounted(() => {
   }
 }
 
-.hot-section, .place-section {
+.hot-section {
   padding: 40px 100px;
   background: #fff;
   
@@ -229,28 +171,6 @@ onMounted(() => {
     color: #999;
     display: flex;
     gap: 15px;
-  }
-}
-
-.place-section {
-  background: #f5f7fa;
-}
-
-.place-card {
-  cursor: pointer;
-  :deep(.el-card__body) { padding: 0; }
-  
-  .place-img {
-    width: 100%;
-    height: 150px;
-    object-fit: cover;
-  }
-  
-  .place-info {
-    padding: 15px;
-    
-    h4 { margin: 0 0 8px 0; color: #333; }
-    p { margin: 0 0 10px 0; color: #999; font-size: 12px; }
   }
 }
 </style>

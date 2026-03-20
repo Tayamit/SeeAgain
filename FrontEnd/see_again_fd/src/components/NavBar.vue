@@ -5,7 +5,6 @@
         <h2 class="logo" @click="$router.push('/')">看见</h2>
         <router-link to="/learn" class="nav-item">学习</router-link>
         <router-link to="/community" class="nav-item">社区</router-link>
-        <router-link to="/map" class="nav-item">无障碍推荐</router-link>
       </div>
 
       <div class="center">
@@ -23,8 +22,6 @@
           <el-button type="primary" @click="$router.push('/login?type=register')">注册</el-button>
         </template>
         <template v-else>
-          <el-icon class="icon-btn"><Bell /></el-icon>
-          <el-icon class="icon-btn"><Message /></el-icon>
           <el-dropdown>
             <span class="el-dropdown-link">
               <el-avatar :size="32" :src="userStore.userInfo.avatar" />
@@ -47,7 +44,7 @@
 import { ref } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
-import { Search, Bell, Message, ArrowDown } from '@element-plus/icons-vue'
+import { Search, ArrowDown } from '@element-plus/icons-vue'
 
 const search = ref('')
 const userStore = useUserStore()

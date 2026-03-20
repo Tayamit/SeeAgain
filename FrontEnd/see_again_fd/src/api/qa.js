@@ -70,3 +70,35 @@ export function acceptAnswer(answerId, questionAuthorId) {
     params: { answerId, questionAuthorId }
   })
 }
+
+export function collectQuestion(questionId, userId) {
+  return request({
+    url: '/qa/question/collect',
+    method: 'post',
+    params: { questionId, userId }
+  })
+}
+
+export function uncollectQuestion(questionId, userId) {
+  return request({
+    url: '/qa/question/uncollect',
+    method: 'post',
+    params: { questionId, userId }
+  })
+}
+
+export function checkQuestionCollected(questionId, userId) {
+  return request({
+    url: '/qa/question/isCollected',
+    method: 'get',
+    params: { questionId, userId }
+  })
+}
+
+export function checkQuestionLiked(questionId, userId) {
+  return request({
+    url: '/qa/question/isLiked',
+    method: 'get',
+    params: { questionId, userId }
+  })
+}

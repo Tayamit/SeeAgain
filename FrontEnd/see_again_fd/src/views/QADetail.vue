@@ -21,8 +21,12 @@
                 >
                   <el-icon><Star /></el-icon> {{ question.likes }}
                 </el-button>
-                <el-button size="small" @click="handleCollect">
-                  <el-icon><Collection /></el-icon> 收藏
+                <el-button 
+                  size="small"
+                  :type="question.isCollected ? 'warning' : 'default'"
+                  @click="handleCollect"
+                >
+                  <el-icon><Collection /></el-icon> {{ question.isCollected ? '已收藏' : '收藏' }}
                 </el-button>
               </div>
             </div>
@@ -115,7 +119,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Star, Collection, Check } from '@element-plus/icons-vue'
-import { getQuestionDetail, getAnswerList, createAnswer, likeQuestion, likeAnswer, acceptAnswer } from '@/api/qa'
+import { getQuestionDetail, getAnswerList, createAnswer, likeQuestion, likeAnswer, acceptAnswer, collectQuestion, uncollectQuestion, checkQuestionCollected, checkQuestionLiked } from '@/api/qa'
 import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
@@ -128,10 +132,12 @@ const question = ref({
   content: '',
   author: '',
   authorAvatar: '',
+  authorId: '',
   createTime: '',
   tags: [],
   likes: 0,
   isLiked: false,
+  isCollected: false,
   isSolved: false
 })
 
@@ -205,7 +211,39 @@ const fetchQuestionDetail = async () => {
       isLiked: questionData.isLiked || false,
       isSolved: questionData.isSolved === 1
     }
-    
+
+    // 检查是否已收藏
+    if (userInfo.userId) {
+      try {
+        console.log('检查收藏状态:', { questionId: Number(questionId), userId: Number(userInfo.userId) })
+        const collected = await checkQuestionCollected(Number(questionId), Number(userInfo.userId))
+        console.log('收藏状态结果:', collected)
+        question.value.isCollected = collected
+      } catch (error) {
+        console.error('检查收藏状态失败:', error)
+        question.value.isCollected = false
+      }
+    } else {
+      console.log('userId为空，无法检查收藏状态')
+      question.value.isCollected = false
+    }
+
+    // 检查是否已点赞
+    if (userInfo.userId) {
+      try {
+        console.log('检查点赞状态:', { questionId: Number(questionId), userId: Number(userInfo.userId) })
+        const liked = await checkQuestionLiked(Number(questionId), Number(userInfo.userId))
+        console.log('点赞状态结果:', liked)
+        question.value.isLiked = liked
+      } catch (error) {
+        console.error('检查点赞状态失败:', error)
+        question.value.isLiked = false
+      }
+    } else {
+      console.log('userId为空，无法检查点赞状态')
+      question.value.isLiked = false
+    }
+
     // 获取回答列表
     const answerData = await getAnswerList(questionId)
     answers.value = (answerData || []).map(a => ({
@@ -256,17 +294,36 @@ const submitAnswer = async () => {
 
 // 点赞问题
 const handleLikeQuestion = async () => {
-  if (!isLoggedIn) {
+  if (!userInfo.userId) {
     ElMessage.warning('请先登录')
     return
   }
 
+  const questionId = Number(question.value.id)
+  const userId = Number(userInfo.userId)
+  console.log('点赞操作开始:', { isLiked: question.value.isLiked, userId, questionId })
+
+  // 乐观更新
+  const wasLiked = question.value.isLiked
+  question.value.isLiked = !wasLiked
+  question.value.likes += wasLiked ? -1 : 1  // 同步更新点赞数
+
   try {
-    await likeQuestion(question.value.id, userInfo.userId)
-    question.value.isLiked = !question.value.isLiked
-    question.value.likes += question.value.isLiked ? 1 : -1
+    if (wasLiked) {
+      console.log('调用取消点赞API:', { questionId, userId })
+      await likeQuestion(questionId, userId)
+      ElMessage.success('已取消点赞')
+    } else {
+      console.log('调用点赞API:', { questionId, userId })
+      await likeQuestion(questionId, userId)
+      ElMessage.success('点赞成功')
+    }
   } catch (error) {
+    // 如果请求失败，恢复之前的状态
+    question.value.isLiked = wasLiked
+    question.value.likes += wasLiked ? 1 : -1  // 恢复点赞数
     ElMessage.error('操作失败')
+    console.error('点赞操作失败:', error)
   }
 }
 
@@ -304,8 +361,36 @@ const handleAcceptAnswer = async (answerId) => {
 }
 
 // 收藏问题
-const handleCollect = () => {
-  ElMessage.info('收藏功能开发中')
+const handleCollect = async () => {
+  if (!userInfo.userId) {
+    ElMessage.warning('请先登录')
+    return
+  }
+
+  const questionId = Number(question.value.id)
+  const userId = Number(userInfo.userId)
+  console.log('收藏操作开始:', { isCollected: question.value.isCollected, userId, questionId })
+
+  // 乐观更新：立即切换状态，提供即时反馈
+  const wasCollected = question.value.isCollected
+  question.value.isCollected = !wasCollected
+
+  try {
+    if (wasCollected) {
+      console.log('调用取消收藏API:', { questionId, userId })
+      await uncollectQuestion(questionId, userId)
+      ElMessage.success('已取消收藏')
+    } else {
+      console.log('调用收藏API:', { questionId, userId })
+      await collectQuestion(questionId, userId)
+      ElMessage.success('收藏成功')
+    }
+  } catch (error) {
+    // 如果请求失败，恢复之前的状态
+    question.value.isCollected = wasCollected
+    ElMessage.error('操作失败')
+    console.error('收藏操作失败:', error)
+  }
 }
 
 // 排序回答

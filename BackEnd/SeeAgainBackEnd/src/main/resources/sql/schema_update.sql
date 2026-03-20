@@ -61,6 +61,34 @@ CREATE TABLE `answer` (
   CONSTRAINT `fk_answer_author` FOREIGN KEY (`author_id`) REFERENCES `user` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='回答表';
 
+-- 问题收藏表
+DROP TABLE IF EXISTS `question_collect`;
+CREATE TABLE `question_collect` (
+  `collect_id` bigint NOT NULL AUTO_INCREMENT COMMENT '收藏ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `question_id` bigint NOT NULL COMMENT '问题ID',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '收藏时间',
+  PRIMARY KEY (`collect_id`),
+  UNIQUE KEY `uk_user_question` (`user_id`, `question_id`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_question_id` (`question_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='问题收藏表';
+
+-- 问题点赞表
+DROP TABLE IF EXISTS `question_like`;
+CREATE TABLE `question_like` (
+  `like_id` bigint NOT NULL AUTO_INCREMENT COMMENT '点赞ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `question_id` bigint NOT NULL COMMENT '问题ID',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '点赞时间',
+  PRIMARY KEY (`like_id`),
+  UNIQUE KEY `uk_user_question` (`user_id`, `question_id`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_question_id` (`question_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='问题点赞表';
+
+-- 注意：移除了外键约束以避免级联删除问题
+
 -- 地点表（新增）
 DROP TABLE IF EXISTS `place`;
 CREATE TABLE `place` (

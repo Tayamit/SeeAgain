@@ -4,7 +4,6 @@ import Login from '../views/Login.vue'
 import Profile from '../views/Profile.vue'
 import Ask from '../views/Ask.vue'
 import Community from '../views/Community.vue'
-import Map from '../views/Map.vue'
 import Learn from '../views/Learn.vue'
 import LearnAlphabet from '../views/LearnAlphabet.vue'
 import LearnBasic from '../views/LearnBasic.vue'
@@ -35,7 +34,6 @@ const router = createRouter({
     { path: '/community', component: Community },   // 社区
     { path: '/qa/detail', component: () => import('../views/QADetail.vue') },
     { path: '/ask', component: Ask },               // 提问
-    { path: '/map', component: Map },               // 无障碍地图
     { path: '/login', component: Login },
     { path: '/profile', component: Profile },
   ]

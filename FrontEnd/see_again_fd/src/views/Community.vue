@@ -5,11 +5,8 @@
       <div class="sidebar">
         <!-- 发布操作区 -->
         <el-card class="action-card" shadow="hover">
-          <el-button type="success" class="full-btn mb-10" @click="$router.push('/ask')">
+          <el-button type="success" class="full-btn" @click="$router.push('/ask')">
             <el-icon class="mr-5"><QuestionFilled /></el-icon> 我要提问
-          </el-button>
-          <el-button type="primary" class="full-btn" plain>
-          <el-icon class="mr-5"><EditPen /></el-icon> 发布动态
           </el-button>
         </el-card>
 
@@ -81,7 +78,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { EditPen, QuestionFilled, View, Star, Monitor, ChatLineSquare, Coffee, Trophy } from '@element-plus/icons-vue'
+import { QuestionFilled, View, Star, Monitor, ChatLineSquare, Coffee, Trophy } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getQuestionList, getCategoryList } from '@/api/qa'
 
@@ -98,9 +95,10 @@ const categories = ref([
 const fetchCategories = async () => {
   try {
     const data = await getCategoryList()
-    // 添加"综合推荐"选项
+    // 后端返回的分类列表已包含"综合推荐"，直接使用
+    // 添加一个ID=0的"全部"选项用于筛选全部问题
     categories.value = [
-      { id: 0, name: '综合推荐', icon: 'Monitor' },
+      { id: 0, name: '全部', icon: 'Monitor' },
       ...data.map(c => ({ id: c.categoryId, name: c.name, icon: c.icon || 'QuestionFilled' }))
     ]
   } catch (error) {
