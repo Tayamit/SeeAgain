@@ -28,10 +28,6 @@
           <el-button type="primary" size="large" @click="restartTest">再测一次</el-button>
           <el-button type="warning" size="large" @click="exitTest">返回学习</el-button>
         </div>
-        <div class="result-actions">
-          <el-button type="primary" size="large" @click="restartTest">再测一次</el-button>
-          <el-button type="warning" size="large" @click="exitTest">返回学习</el-button>
-        </div>
       </div>
 
       <!-- 测试进行中 -->
@@ -702,7 +698,9 @@ function startResultExitTimer() {
 }
 
 function exitTest() {
-  localStorage.setItem('see_again_test_completed', 'true')
+  if (finalScore.value >= 60) {
+    localStorage.setItem('see_again_test_completed', 'true')
+  }
   router.push('/learn')
 }
 

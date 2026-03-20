@@ -14,6 +14,10 @@ dist-ssr
 coverage
 *.local
 
+# 音视频文件（较大，请手动复制到 public 文件夹）
+public/videos
+public/audios
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
