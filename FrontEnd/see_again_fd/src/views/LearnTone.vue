@@ -93,8 +93,12 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useWrongBook } from '../hooks/useWrongBook'
 
 const router = useRouter()
+
+// 错题本
+const { addWrongQuestion } = useWrongBook()
 
 // 声调盲文点阵定义
 const TONE_BRAILLE = {
@@ -508,6 +512,15 @@ function handleKeyDown(e) {
     } else {
       canInput.value = false
       setStatus('回答错误，将重新讲解当前声调。')
+      // 添加到错题本
+      const toneName = currentToneName.value
+      addWrongQuestion({
+        type: 'tone',
+        question: toneName,
+        braillePattern: [...correctPattern],
+        userAnswer: [...currentInput.value],
+        hint: `声调 ${toneName}`
+      })
       speak('错误，即将重新讲解').then(() => {
         playTeachingForCurrent()
       })

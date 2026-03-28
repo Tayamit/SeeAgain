@@ -109,8 +109,12 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useWrongBook } from '../hooks/useWrongBook'
 
 const router = useRouter()
+
+// 错题本
+const { addWrongQuestion } = useWrongBook()
 
 // 26个字母的盲文点阵
 const ALPHABET_BRAILLE = {
@@ -572,6 +576,15 @@ function handleKeyDown(e) {
       })
     } else {
       setStatus('回答错误，将重新讲解当前数字。')
+      // 添加到错题本
+      const number = currentNumber.value
+      addWrongQuestion({
+        type: 'number',
+        question: String(number),
+        braillePattern: [...correctPattern],
+        userAnswer: [...currentInput.value],
+        hint: `数字 ${number}`
+      })
       speak('错误，即将重新讲解').then(() => {
         setTimeout(() => {
           playTeachingForCurrent()

@@ -93,8 +93,12 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useWrongBook } from '../hooks/useWrongBook'
 
 const router = useRouter()
+
+// 错题本
+const { addWrongQuestion } = useWrongBook()
 
 const BRAILLE_MAP = {
   A: [1],
@@ -561,6 +565,14 @@ function handleKeyDown(e) {
     } else {
       canInput.value = false
       setStatus('回答错误，将重新讲解当前字母。')
+      // 添加到错题本
+      addWrongQuestion({
+        type: 'alphabet',
+        question: letter,
+        braillePattern: correctPattern,
+        userAnswer: [...currentInput.value],
+        hint: `字母 ${letter}`
+      })
       speak('错误，即将重新讲解').then(() => {
         playTeachingForCurrent()
       })

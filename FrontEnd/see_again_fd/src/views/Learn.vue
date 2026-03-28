@@ -18,21 +18,38 @@
           <span class="step-label">基础入门</span>
         </div>
         <div class="step-line" :class="{ completed: isCompleted.basic }"></div>
-        <div class="step-item" :class="{ completed: isCompleted.alphabet && isCompleted.number && isCompleted.test }">
+        <div class="step-item" :class="{ completed: isCompleted.alphabet && isCompleted.number }">
           <div class="step-dot">
-            <el-icon v-if="isCompleted.alphabet && isCompleted.number && isCompleted.test"><Check /></el-icon>
+            <el-icon v-if="isCompleted.alphabet && isCompleted.number"><Check /></el-icon>
             <span v-else>2</span>
           </div>
           <span class="step-label">英文字母与数字</span>
         </div>
-        <div class="step-line" :class="{ completed: isCompleted.alphabet && isCompleted.number && isCompleted.test }"></div>
-        <div class="step-item" :class="{ completed: isCompleted.chinese && isCompleted.tone && isCompleted.chineseTest }">
+        <div class="step-line" :class="{ completed: isCompleted.alphabet && isCompleted.number }"></div>
+        <div class="step-item" :class="{ completed: isCompleted.chinese && isCompleted.tone }">
           <div class="step-dot">
-            <el-icon v-if="isCompleted.chinese && isCompleted.tone && isCompleted.chineseTest"><Check /></el-icon>
+            <el-icon v-if="isCompleted.chinese && isCompleted.tone"><Check /></el-icon>
             <span v-else>3</span>
           </div>
           <span class="step-label">汉语盲文</span>
         </div>
+      </div>
+
+      <!-- 综合复习入口 -->
+      <div class="smart-review-banner" @click="startComprehensiveReview">
+        <div class="banner-icon">🎯</div>
+        <div class="banner-content">
+          <h3>综合复习</h3>
+          <p v-if="reviewStats.needReview > 0">
+            错题复习: <strong>{{ reviewStats.needReview }}</strong> 道待复习 | 
+            错题总数: {{ reviewStats.total }} 道
+          </p>
+          <p v-else-if="reviewStats.total > 0">错题复习 · 综合测试 · 模块练习</p>
+          <p v-else>错题复习 · 综合测试 · 模块练习</p>
+        </div>
+        <el-button type="primary" class="banner-btn" @click.stop="startComprehensiveReview">
+          <el-icon><DArrowRight /></el-icon> 进入综合复习
+        </el-button>
       </div>
 
       <el-row :gutter="30">
@@ -82,7 +99,7 @@
 
         <!-- 英文字母与数字模块 -->
         <el-col :span="8">
-          <el-card class="module-card english-module" :class="{ 'module-completed': isCompleted.alphabet && isCompleted.number && isCompleted.test }" shadow="hover">
+          <el-card class="module-card english-module" :class="{ 'module-completed': isCompleted.alphabet && isCompleted.number }" shadow="hover">
             <div class="module-header">
               <div class="module-icon">
                 <el-icon size="32" color="#fff"><EditPen /></el-icon>
@@ -117,7 +134,7 @@
                 <el-icon><DArrowRight /></el-icon> 数字学习
               </el-button>
               <el-button type="warning" class="action-btn" @click="startLearn('test')">
-                <el-icon><DArrowRight /></el-icon> 单元测试
+                <el-icon><EditPen /></el-icon> 单元测试
               </el-button>
             </div>
           </el-card>
@@ -125,7 +142,7 @@
 
         <!-- 汉语盲文模块 -->
         <el-col :span="8">
-          <el-card class="module-card chinese-module" :class="{ 'module-completed': isCompleted.chinese && isCompleted.tone && isCompleted.chineseTest }" shadow="hover">
+          <el-card class="module-card chinese-module" :class="{ 'module-completed': isCompleted.chinese && isCompleted.tone }" shadow="hover">
             <div class="module-header">
               <div class="module-icon">
                 <el-icon size="32" color="#fff"><Document /></el-icon>
@@ -160,7 +177,7 @@
                 <el-icon><DArrowRight /></el-icon> 声调学习
               </el-button>
               <el-button type="warning" class="action-btn" @click="startLearn('chineseTest')">
-                <el-icon><DArrowRight /></el-icon> 单元测试
+                <el-icon><EditPen /></el-icon> 单元测试
               </el-button>
             </div>
           </el-card>
@@ -189,8 +206,15 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Reading, EditPen, Document, VideoCamera, Headset, DArrowRight, Check } from '@element-plus/icons-vue'
+import { useWrongBook } from '../hooks/useWrongBook'
 
 const router = useRouter()
+
+// 错题本
+const { getStats } = useWrongBook()
+
+// 复习统计
+const reviewStats = computed(() => getStats())
 
 // 存储键
 const STORAGE_KEYS = {
@@ -340,15 +364,20 @@ const startLearn = (type) => {
     router.push('/learn/tone')
     return
   }
-  if (type === 'chineseTest') {
-    router.push('/learn/chinese/test')
-    return
-  }
   if (type === 'test') {
     router.push('/learn/test')
     return
   }
+  if (type === 'chineseTest') {
+    router.push('/learn/chinese/test')
+    return
+  }
   ElMessage.info('课程内容开发中，敬请期待...')
+}
+
+// 开始综合复习
+const startComprehensiveReview = () => {
+  router.push('/learn/comprehensive-review')
 }
 
 const startPractice = (type) => {
@@ -400,6 +429,68 @@ onMounted(() => {
   background: #fff;
   border-radius: 16px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+// 智能复习横幅
+.smart-review-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  padding: 24px 32px;
+  margin-bottom: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+  }
+
+  .banner-icon {
+    font-size: 48px;
+    flex-shrink: 0;
+  }
+
+  .banner-content {
+    flex: 1;
+    color: #fff;
+
+    h3 {
+      font-size: 20px;
+      margin: 0 0 8px 0;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      opacity: 0.9;
+
+      strong {
+        font-size: 24px;
+        font-weight: 700;
+      }
+    }
+  }
+
+  .banner-btn {
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    color: #fff;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 999px;
+    transition: all 0.3s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: #fff;
+    }
+  }
 }
 
 .step-item {

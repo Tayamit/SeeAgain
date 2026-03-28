@@ -75,8 +75,12 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useWrongBook } from '../hooks/useWrongBook'
 
 const router = useRouter()
+
+// 错题本
+const { addWrongQuestion } = useWrongBook()
 
 // ============ 声母数据 ============
 const CHINESE_INITIALS = {
@@ -388,6 +392,16 @@ async function submitAnswer() {
       const q = currentQuestions.value[currentQuestionIndex.value]
       const typeLabel = q.type === 'shengmu' ? '声母' : '韵母'
       statusText.value = `正确答案是 ${q.item}`
+      
+      // 添加到错题本
+      addWrongQuestion({
+        type: 'chinese',
+        question: q.item,
+        braillePattern: [...q.pattern],
+        userAnswer: [...userInput.value],
+        hint: `${typeLabel} ${q.item}`
+      })
+      
       await speak(`错误。正确答案是${typeLabel}${q.item}，点位为${currentPattern.value.map(n => numberToChinese(n)).join('、')}`)
       if (!isTestActive.value) return
       goToNextQuestion()
