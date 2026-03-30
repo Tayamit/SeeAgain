@@ -2,7 +2,7 @@ import axios from 'axios'
 
 const request = axios.create({
   baseURL: '/api', // Proxy will be set in vite.config.js
-  timeout: 5000
+  timeout: 30000
 })
 
 // Request interceptor

@@ -1,76 +1,134 @@
 <template>
   <div class="community-container">
-    <div class="community-layout">
-      <!-- 左侧：板块与操作 -->
-      <div class="sidebar">
-        <!-- 发布操作区 -->
-        <el-card class="action-card" shadow="hover">
-          <el-button type="success" class="full-btn" @click="$router.push('/ask')">
-            <el-icon class="mr-5"><QuestionFilled /></el-icon> 我要提问
-          </el-button>
-        </el-card>
+    <!-- 页面头部 -->
+    <div class="page-header">
+      <div class="header-inner">
+        <div class="header-text">
+          <div class="header-eyebrow">Community</div>
+          <h1>问答社区</h1>
+          <p>提出问题，分享经验，看见彼此</p>
+        </div>
+        <el-button type="primary" class="ask-btn" @click="$router.push('/ask')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="margin-right:6px">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          我要提问
+        </el-button>
+      </div>
+    </div>
 
-        <!-- 板块导航 -->
-        <el-card class="menu-card" shadow="never">
-          <div class="menu-title">讨论板块</div>
+    <div class="community-layout">
+      <!-- 左侧：板块导航 -->
+      <div class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-title">讨论板块</div>
           <div
-              v-for="item in categories"
-              :key="item.id"
-              class="menu-item"
-              :class="{ active: activeCategory === item.id }"
-              @click="filterPosts(item.id)"
+            v-for="item in categories"
+            :key="item.id"
+            class="menu-item"
+            :class="{ active: activeCategory === item.id }"
+            @click="filterPosts(item.id)"
           >
             <el-icon class="menu-icon"><component :is="item.icon" /></el-icon>
-            {{ item.name }}
+            <span>{{ item.name }}</span>
           </div>
-        </el-card>
+        </div>
       </div>
 
-      <!-- 右侧：混合列表 -->
+      <!-- 右侧：帖子列表 -->
       <div class="main-list">
-        <!-- 顶部筛选 -->
-        <div class="list-header">
-          <span :class="{ active: sortType === 'new' }" @click="handleSortChange('new')">最新发布</span>
-          <span class="divider">|</span>
-          <span :class="{ active: sortType === 'hot' }" @click="handleSortChange('hot')">热门回复</span>
-          <span class="divider">|</span>
-          <span :class="{ active: sortType === 'unanswered' }" @click="handleSortChange('unanswered')">等待回答</span>
+        <!-- 排序控制条 -->
+        <div class="list-toolbar">
+          <div class="sort-tabs">
+            <button
+              v-for="tab in sortOptions"
+              :key="tab.value"
+              class="sort-tab"
+              :class="{ active: sortType === tab.value }"
+              @click="handleSortChange(tab.value)"
+            >
+              {{ tab.label }}
+            </button>
+          </div>
+          <div class="result-count" v-if="!loading">
+            共 {{ filteredPosts.length }} 条内容
+          </div>
         </div>
 
-        <el-card shadow="hover" v-for="post in filteredPosts" :key="post.id" class="post-card" @click="$router.push(`/qa/detail?id=${post.id}`)">
-          <div class="post-body">
-            <!-- 如果是问答类型，显示回答数统计块 -->
-            <div v-if="post.type === 'qa'" class="qa-stats">
-              <div class="count-box" :class="{ solved: post.isSolved }">
-                <span class="num">{{ post.answerCount }}</span>
-                <span class="txt">{{ post.isSolved ? '已解决' : '回答' }}</span>
+        <!-- 加载中 -->
+        <div v-if="loading" class="loading-state">
+          <div v-for="i in 3" :key="i" class="skeleton-card"></div>
+        </div>
+
+        <!-- 空状态 -->
+        <div v-else-if="filteredPosts.length === 0" class="empty-state">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="20" stroke="#e8dccf" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <path d="M16 24h16M24 16v16" stroke="#e8dccf" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p>暂无内容</p>
+          <el-button size="small" @click="$router.push('/ask')">发布第一个问题</el-button>
+        </div>
+
+        <!-- 帖子列表 -->
+        <div v-else class="post-list">
+          <div
+            v-for="post in filteredPosts"
+            :key="post.id"
+            class="post-card"
+            @click="$router.push(`/qa/detail?id=${post.id}`)"
+          >
+            <!-- 左侧统计 -->
+            <div class="post-stats">
+              <div class="stat-item" :class="{ solved: post.isSolved }">
+                <span class="stat-num">{{ post.answerCount }}</span>
+                <span class="stat-label">{{ post.isSolved ? '已解决' : '回答' }}</span>
               </div>
             </div>
 
             <!-- 内容主体 -->
-            <div class="content-area">
+            <div class="post-content">
               <div class="post-header">
-                <el-tag v-if="post.type === 'qa'" size="small" effect="dark" color="#009688" style="border:none">问答</el-tag>
-                <el-tag v-else size="small" type="info" effect="plain">讨论</el-tag>
-                <h3 class="title">{{ post.title }}</h3>
+                <el-tag v-if="post.type === 'qa'" size="small" effect="dark" class="tag-qa">问答</el-tag>
+                <el-tag v-else size="small" type="info" effect="plain" class="tag-discuss">讨论</el-tag>
+                <h3 class="post-title">{{ post.title }}</h3>
               </div>
 
-              <p class="desc">{{ post.desc }}</p>
+              <p class="post-desc">{{ post.desc }}</p>
 
-              <div class="meta-row">
-                <div class="left-meta">
-                  <el-tag v-for="tag in post.tags" :key="tag" size="small" class="tag-item">{{ tag }}</el-tag>
-                  <span class="author">{{ post.author }}</span>
-                  <span class="time">{{ post.time }}</span>
+              <div class="post-footer">
+                <div class="post-tags">
+                  <el-tag v-for="tag in post.tags" :key="tag" size="small" class="tag-chip">{{ tag }}</el-tag>
                 </div>
-                <div class="right-actions">
-                  <span><el-icon><View /></el-icon> {{ post.views }}</span>
-                  <span><el-icon><Star /></el-icon> {{ post.likes }}</span>
+                <div class="post-meta">
+                  <span class="meta-author">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" style="margin-right:3px">
+                      <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/>
+                      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    {{ post.author }}
+                  </span>
+                  <span class="meta-time">{{ post.time }}</span>
+                  <span class="meta-sep">·</span>
+                  <span class="meta-views">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" style="margin-right:3px">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/>
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    {{ post.views }}
+                  </span>
+                  <span class="meta-sep">·</span>
+                  <span class="meta-likes">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" style="margin-right:3px">
+                      <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    {{ post.likes }}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
-        </el-card>
+        </div>
       </div>
     </div>
   </div>
@@ -78,27 +136,31 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { QuestionFilled, View, Star, Monitor, ChatLineSquare, Coffee, Trophy } from '@element-plus/icons-vue'
+import { QuestionFilled, Monitor, ChatLineSquare, Trophy } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getQuestionList, getCategoryList } from '@/api/qa'
 
-const activeCategory = ref(0) // 0 代表全部
+const activeCategory = ref(0)
 const sortType = ref('new')
 const loading = ref(false)
 
+const sortOptions = [
+  { value: 'new', label: '最新发布' },
+  { value: 'hot', label: '热门回复' },
+  { value: 'unanswered', label: '等待回答' }
+]
+
 // 板块定义
 const categories = ref([
-  { id: 0, name: '综合推荐', icon: 'Monitor' }
+  { id: 0, name: '全部', icon: 'QuestionFilled' }
 ])
 
 // 获取分类列表
 const fetchCategories = async () => {
   try {
     const data = await getCategoryList()
-    // 后端返回的分类列表已包含"综合推荐"，直接使用
-    // 添加一个ID=0的"全部"选项用于筛选全部问题
     categories.value = [
-      { id: 0, name: '全部', icon: 'Monitor' },
+      { id: 0, name: '全部', icon: 'QuestionFilled' },
       ...data.map(c => ({ id: c.categoryId, name: c.name, icon: c.icon || 'QuestionFilled' }))
     ]
   } catch (error) {
@@ -106,10 +168,9 @@ const fetchCategories = async () => {
   }
 }
 
-// 混合数据源（包含问答和普通帖子）
+// 混合数据源
 const allPosts = ref([])
 
-// 解析标签JSON
 const parseTags = (tagsJson) => {
   if (!tagsJson) return []
   if (Array.isArray(tagsJson)) return tagsJson
@@ -130,16 +191,15 @@ const fetchPosts = async () => {
       categoryId: activeCategory.value === 0 ? undefined : activeCategory.value,
       sort: sortType.value
     }
-    
+
     const response = await getQuestionList(params)
     const records = response.records || []
-    
-    // 转换数据格式
+
     allPosts.value = records.map(q => ({
       id: q.questionId,
       type: 'qa',
       title: q.title,
-      desc: q.content?.substring(0, 100) || '',
+      desc: q.content?.substring(0, 120) || '',
       tags: parseTags(q.tags),
       author: q.authorName || '匿名用户',
       time: q.createTimeStr || q.createTime,
@@ -168,13 +228,11 @@ const filterPosts = (id) => {
   fetchPosts()
 }
 
-// 监听排序类型变化
 const handleSortChange = (type) => {
   sortType.value = type
   fetchPosts()
 }
 
-// 页面加载时获取数据
 onMounted(() => {
   fetchCategories()
   fetchPosts()
@@ -182,64 +240,399 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.community-container { background: #f5f7fa; min-height: 100vh; padding: 20px 0; }
-.community-layout { width: 1100px; margin: 0 auto; display: flex; gap: 20px; }
+// === 温暖纸艺主题 ===
+$bg-page: #fdf6ec;
+$bg-surface: #ffffff;
+$bg-elevated: #fefcf8;
+$bg-hover: #faf3e8;
+$border: #e8dccf;
+$border-light: #f0e6d8;
+$accent-green: #5a8a5e;
+$accent-amber: #c07a2e;
+$text-primary: #3d2b1f;
+$text-secondary: #8b6f52;
+$text-muted: #b89e7a;
+$font-display: 'Georgia', 'Noto Serif SC', 'SimSun', serif;
+$font-body: 'Georgia', 'Noto Sans SC', serif;
 
-/* 左侧样式 */
-.sidebar { width: 260px; }
-.action-card { margin-bottom: 20px; border: none; }
-.full-btn { width: 100%; justify-content: center; }
-.full-btn + .full-btn {
-  margin-left: 0 !important;
+.community-container {
+  min-height: 100vh;
+  background: $bg-page;
+  background-image:
+    radial-gradient(ellipse at 5% 0%, rgba(192, 122, 46, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 95% 100%, rgba(90, 138, 94, 0.05) 0%, transparent 50%);
 }
-.mb-10 { margin-bottom: 10px; }
-.mr-5 { margin-right: 5px; }
 
-.menu-card { border: none; }
-.menu-title { font-weight: bold; margin-bottom: 15px; color: #333; padding-left: 10px; }
-.menu-item {
-  padding: 12px 10px; cursor: pointer; color: #666;
-  display: flex; align-items: center; gap: 10px;
-  border-radius: 4px; transition: all 0.2s;
+// === 页面头部 ===
+.page-header {
+  background: linear-gradient(160deg, #fdf6ec 0%, #f5e8d0 100%);
+  border-bottom: 1px solid $border;
+  padding: 48px 0 36px;
 }
-.menu-item:hover, .menu-item.active { background-color: #e0f2f1; color: #009688; font-weight: 600; }
 
-/* 右侧列表样式 */
-.main-list { flex: 1; }
-.list-header {
-  background: #fff; padding: 15px 20px; border-radius: 4px 4px 0 0; border-bottom: 1px solid #eee;
-  margin-bottom: 2px; font-size: 14px; color: #666;
-}
-.list-header span { cursor: pointer; margin: 0 5px; }
-.list-header span.active { color: #009688; font-weight: bold; }
-.divider { color: #eee; cursor: default !important; }
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
 
-.post-card { margin-bottom: 10px; border: none; cursor: pointer; }
-.post-body { display: flex; align-items: flex-start; gap: 20px; }
-
-/* 问答特有的统计块 */
-.qa-stats {
-  .count-box {
-    border: 1px solid #e0e0e0; border-radius: 4px; width: 60px; height: 60px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #666;
-
-    &.solved { border-color: #009688; color: #009688; background: #e0f2f1; }
-    .num { font-size: 20px; font-weight: bold; line-height: 1.2; }
-    .txt { font-size: 12px; }
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 0 20px;
   }
 }
 
-.content-area { flex: 1; }
-.post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.title { margin: 0; font-size: 16px; color: #333; font-weight: 600; line-height: 1.4; }
-.title:hover { color: #009688; }
-.desc { color: #888; font-size: 13px; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.header-text {
+  .header-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    color: $accent-amber;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-family: $font-body;
+  }
 
-.meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #999; }
-.left-meta { display: flex; align-items: center; gap: 10px; }
-.tag-item { background: #f0f2f5; border: none; color: #666; }
-.author { color: #333; font-weight: 500; }
-.right-actions { display: flex; gap: 15px; }
-.right-actions span { display: flex; align-items: center; gap: 4px; }
+  h1 {
+    font-family: $font-display;
+    font-size: 36px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0 0 8px;
+    letter-spacing: 0.03em;
+  }
+
+  p {
+    font-size: 15px;
+    color: $text-secondary;
+    margin: 0;
+    font-family: $font-body;
+  }
+}
+
+.ask-btn {
+  background: $accent-green;
+  border: none;
+  color: #fff;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-family: $font-body;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4px 16px rgba(90, 138, 94, 0.3);
+  transition: all 0.2s;
+  flex-shrink: 0;
+
+  &:hover {
+    background: #4a7a4e;
+    box-shadow: 0 6px 24px rgba(90, 138, 94, 0.4);
+    transform: translateY(-1px);
+  }
+}
+
+// === 布局 ===
+.community-layout {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  gap: 28px;
+  padding: 32px 40px 48px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    padding: 20px 20px 40px;
+  }
+}
+
+// === 左侧边栏 ===
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+
+  @media (max-width: 768px) { width: 100%; }
+}
+
+.sidebar-section {
+  background: $bg-surface;
+  border-radius: 14px;
+  border: 1px solid $border-light;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(61, 43, 31, 0.04);
+  position: sticky;
+  top: 76px;
+}
+
+.sidebar-title {
+  font-family: $font-display;
+  font-size: 12px;
+  font-weight: 700;
+  color: $text-muted;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding: 0 8px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: $text-secondary;
+  font-size: 14px;
+  font-family: $font-body;
+  transition: all 0.2s;
+  margin-bottom: 2px;
+
+  .menu-icon { font-size: 16px; flex-shrink: 0; }
+
+  &:hover {
+    background: $bg-hover;
+    color: $text-primary;
+  }
+
+  &.active {
+    background: rgba($accent-green, 0.1);
+    color: $accent-green;
+    font-weight: 600;
+  }
+}
+
+// === 右侧主列表 ===
+.main-list { flex: 1; min-width: 0; }
+
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+
+.sort-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.sort-tab {
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: none;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: $text-secondary;
+  font-family: $font-body;
+  transition: all 0.2s;
+  font-weight: 500;
+
+  &:hover { background: $bg-hover; color: $text-primary; }
+
+  &.active {
+    background: $bg-surface;
+    border-color: $border;
+    color: $accent-green;
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(61, 43, 31, 0.06);
+  }
+}
+
+.result-count {
+  font-size: 12px;
+  color: $text-muted;
+  font-family: $font-body;
+}
+
+// === 加载骨架 ===
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton-card {
+  height: 120px;
+  background: linear-gradient(90deg, $bg-surface 25%, $bg-elevated 50%, $bg-surface 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 14px;
+  border: 1px solid $border-light;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// === 空状态 ===
+.empty-state {
+  text-align: center;
+  padding: 64px 40px;
+  background: $bg-surface;
+  border-radius: 14px;
+  border: 1px dashed $border;
+
+  svg { margin-bottom: 16px; }
+  p { color: $text-muted; font-size: 14px; margin-bottom: 16px; font-family: $font-body; }
+}
+
+// === 帖子列表 ===
+.post-list { display: flex; flex-direction: column; gap: 10px; }
+
+.post-card {
+  background: $bg-surface;
+  border-radius: 14px;
+  border: 1px solid $border-light;
+  padding: 20px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 1px 4px rgba(61, 43, 31, 0.04);
+
+  &:hover {
+    transform: translateX(4px);
+    border-color: rgba($accent-green, 0.25);
+    box-shadow: 0 4px 16px rgba(61, 43, 31, 0.08);
+  }
+
+  @media (max-width: 480px) { flex-direction: column; }
+}
+
+// 左侧统计
+.post-stats {
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+
+.stat-item {
+  border: 1.5px solid $border;
+  border-radius: 8px;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+
+  &.solved {
+    border-color: $accent-green;
+    background: rgba($accent-green, 0.06);
+  }
+
+  .stat-num {
+    font-size: 20px;
+    font-weight: 700;
+    color: $text-primary;
+    line-height: 1.2;
+    font-family: $font-display;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: $text-muted;
+    font-family: $font-body;
+  }
+
+  &.solved .stat-label { color: $accent-green; }
+}
+
+// 内容
+.post-content { flex: 1; min-width: 0; }
+
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.tag-qa {
+  background: $accent-green !important;
+  border-color: $accent-green !important;
+  font-size: 11px;
+  font-family: $font-body;
+}
+
+.tag-discuss {
+  background: $bg-hover !important;
+  border-color: $border !important;
+  color: $text-secondary !important;
+  font-size: 11px;
+  font-family: $font-body;
+}
+
+.post-title {
+  font-family: $font-body;
+  font-size: 16px;
+  color: $text-primary;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+  flex: 1;
+  transition: color 0.15s;
+
+  .post-card:hover & { color: $accent-amber; }
+}
+
+.post-desc {
+  font-size: 13.5px;
+  color: $text-muted;
+  margin: 0 0 12px;
+  line-height: 1.6;
+  font-family: $font-body;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.post-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tag-chip {
+  background: $bg-hover !important;
+  border-color: $border !important;
+  color: $text-secondary !important;
+  font-size: 11px;
+  font-family: $font-body;
+  border-radius: 6px !important;
+}
+
+.post-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: $text-muted;
+  font-family: $font-body;
+  flex-wrap: wrap;
+}
+
+.meta-author {
+  color: $text-secondary;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+.meta-sep { color: $border; }
+.meta-views, .meta-likes { display: flex; align-items: center; }
 </style>

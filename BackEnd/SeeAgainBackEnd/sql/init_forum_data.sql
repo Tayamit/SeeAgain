@@ -282,6 +282,29 @@ UPDATE `place` SET `review_count` = 1 WHERE `place_id` = 2;
 UPDATE `place` SET `review_count` = 1 WHERE `place_id` = 3;
 
 -- =====================================================
+-- 9. 图片上传记录表（用于图像转盲文功能）
+-- =====================================================
+DROP TABLE IF EXISTS `image_upload`;
+CREATE TABLE `image_upload` (
+  `upload_id` bigint NOT NULL AUTO_INCREMENT COMMENT '上传记录ID',
+  `original_filename` varchar(255) NOT NULL COMMENT '原始文件名',
+  `stored_filename` varchar(255) NOT NULL COMMENT '存储文件名（唯一，防止重名冲突）',
+  `file_path` varchar(500) NOT NULL COMMENT '文件存储路径',
+  `result_image_path` varchar(500) DEFAULT NULL COMMENT '结果图片路径（盲文图片）',
+  `result_text` text DEFAULT NULL COMMENT '普通文本识别结果',
+  `result_braille` text DEFAULT NULL COMMENT '盲文识别结果',
+  `user_id` bigint DEFAULT NULL COMMENT '上传用户ID（可选）',
+  `status` tinyint DEFAULT 1 COMMENT '处理状态：0处理中，1处理成功，2处理失败',
+  `error_message` varchar(500) DEFAULT NULL COMMENT '错误信息',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '上传时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`upload_id`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_stored_filename` (`stored_filename`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='图片上传记录表';
+
+-- =====================================================
 -- 初始化完成
 -- =====================================================
 

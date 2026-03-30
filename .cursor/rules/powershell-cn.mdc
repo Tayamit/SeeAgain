@@ -1,0 +1,60 @@
+---
+description: "Windows + PowerShell 环境下的中文开发规则，约束命令、路径、排错和输出风格"
+alwaysApply: true
+---
+
+# Windows + PowerShell 开发规则
+
+## 语言与输出
+
+- 始终使用中文回答，除非用户明确要求英文。
+- 优先给出可直接执行的方案，不要长篇空泛解释。
+- 先给结论，再给命令，再给必要说明。
+- 修改代码时，优先提供完整可替换内容，不要只给零散片段。
+- 不要臆测"已经执行成功"或"文件已经存在"；如果无法确认，就明确说明需要用户执行命令验证。
+
+## 运行环境
+
+- 默认操作系统是 Windows。
+- 默认终端是 PowerShell，不是 bash、zsh、fish、WSL。
+- 生成的所有命令必须可直接在 PowerShell 中执行。
+- 除非用户明确说明，否则不要输出仅适用于 Linux / macOS 的命令。
+- 除非用户明确说明，否则不要假设系统安装了 bash、sed、awk、grep、chmod、curl 的类 Unix 版本。
+
+## PowerShell 命令规范
+
+- 删除文件或目录：`Remove-Item`
+- 复制文件或目录：`Copy-Item`
+- 移动文件或目录：`Move-Item`
+- 重命名：`Rename-Item`
+- 创建目录：`New-Item -ItemType Directory`
+- 查看目录内容：`Get-ChildItem`
+- 查看文件内容：`Get-Content`
+- 查找文本：`Select-String`
+- 设置环境变量：`$env:NAME = "value"`
+- 获取环境变量：`$env:NAME`
+- 当前会话执行脚本：`.\script.ps1`
+
+## 命令输出要求
+
+- 所有命令示例默认使用 `powershell` 代码块。
+- 命令应可整段复制执行。
+- 不要把 PowerShell 和 bash 命令混在同一个代码块里。
+- 多步操作时，按执行顺序排列。
+- 对有风险的命令（删除、覆盖、重置）先说明影响，再给命令。
+
+## 路径规范
+
+- 默认使用 Windows 风格或项目相对路径。
+- 优先使用相对路径，例如：
+  - `.\src\index.ts`
+  - `.\package.json`
+  - `.\.cursor\rules\powershell-cn.mdc`
+- 如果路径中可能含空格，必须加引号，例如：
+  - `Get-Content ".\My Folder\appsettings.json"`
+- 不要默认输出 `/usr/local/...`、`~/.bashrc`、`/etc/...` 这类 Unix 路径。
+
+## Node.js / npm 规范
+
+- 默认包管理器是 npm，除非项目中已明确使用 pnpm 或 yarn。
+- 安装依赖：`npm install`

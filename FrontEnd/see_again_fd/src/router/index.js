@@ -17,6 +17,7 @@ import ComprehensiveReview from '../views/ComprehensiveReview.vue'
 import SmartReviewPlan from '../views/SmartReviewPlan.vue'
 import VideoResources from '../views/VideoResources.vue'
 import AudioResources from '../views/AudioResources.vue'
+import ImageToBraille from '../views/ImageToBraille.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -38,6 +39,7 @@ const router = createRouter({
     { path: '/community', component: Community },   // 社区
     { path: '/qa/detail', component: () => import('../views/QADetail.vue') },
     { path: '/ask', component: Ask },               // 提问
+    { path: '/image', component: ImageToBraille }, // 盲文识别
     { path: '/login', component: Login },
     { path: '/profile', component: Profile },
   ]

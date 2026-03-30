@@ -44,4 +44,26 @@ public class GlobalExceptionHandler {
             return Result.error(MessageConstant.UNKNOWN_ERROR);
         }
     }
+
+    /**
+     * 处理通用运行时异常
+     * @param ex
+     * @return
+     */
+    @ExceptionHandler(RuntimeException.class)
+    public Result exceptionHandler(RuntimeException ex) {
+        log.error("运行时异常: {}", ex.getMessage());
+        return Result.error(ex.getMessage());
+    }
+
+    /**
+     * 处理所有未捕获的异常
+     * @param ex
+     * @return
+     */
+    @ExceptionHandler(Exception.class)
+    public Result exceptionHandler(Exception ex) {
+        log.error("系统异常: {}", ex.getMessage(), ex);
+        return Result.error(MessageConstant.UNKNOWN_ERROR);
+    }
 }
